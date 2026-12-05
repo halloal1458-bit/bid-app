@@ -26,16 +26,30 @@ def t(cl, op, p):
         return []
 
 arch = t(c, "getBidPblancListInfoServcPPSSrch", {**rng, "indstrytyCd": "4817"})
-allr = t(c, "getBidPblancListInfoServc", rng)
-no = (arch or allr or [{}])[0].get("bidNtceNo")
-if no:
-    one = {"inqryDiv": "2", "bidNtceNo": no}
-    for op in ("getBidPblancListInfoPrtcptPsblRgn", "getBidPblancListInfoLicenseLimit", "getBidPblancListInfoServcBsisAmount",
-               "getBidPblancListInfoEorderAtchFileInfo", "getBidPblancListInfoAtchFileInfo"):
-        t(c, op, one)
-t(s, "getOpengResultListInfoServc", wk)
-pre = t(s, "getOpengResultListInfoServcPreparPcDetail", wk)
+it = arch[0] if arch else {}
+print("ALLKEYS:", sorted(it.keys()))
+print("RGN/LCNS fields:", {k: v for k, v in it.items() if any(h in k.lower() for h in ("rgn", "lcns", "indstryty", "prtcpt", "sucsf", "bssamt", "rsrvtn", "spec"))})
+no, od = it.get("bidNtceNo"), it.get("bidNtceOrd", "000")
+for op in ("getBidPblancListInfoPrtcptPsblRgn", "getBidPblancListInfoLicenseLimit", "getBidPblancListInfoAtchFileInfo", "getBidPblancListInfoServcBsisAmount"):
+    for p in ({"inqryDiv": "2", "bidNtceNo": no, "bidNtceOrd": od}, {"inqryDiv": "2", "bidNtceNo": no, "bidNtceOrd": str(int(od))}, {"inqryDiv": "1", **rng}):
+        r = t(c, op, p)
+        if r: break
+# download test
+import urllib.request
+u = it.get("ntceSpecDocUrl1")
+if u:
+    t0 = time.time()
+    try:
+        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.g2b.go.kr/"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            data = r.read(2000000)
+            print("\nDOWNLOAD", r.status, r.headers.get("Content-Type"), r.headers.get("Content-Disposition"), len(data), data[:8], f"{time.time()-t0:.1f}s")
+    except Exception as e:
+        print("\nDOWNLOAD FAIL", e, f"{time.time()-t0:.1f}s")
+d1 = {"inqryDiv": "1", "inqryBgnDt": (now - timedelta(days=1)).strftime("%Y%m%d0000"), "inqryEndDt": (now - timedelta(days=1)).strftime("%Y%m%d2359")}
+t(s, "getOpengResultListInfoServc", d1)
+pre = t(s, "getOpengResultListInfoServcPreparPcDetail", d1)
 if pre:
     t(s, "getOpengResultListInfoOpengCompt", {"inqryDiv": "2", "bidNtceNo": pre[0]["bidNtceNo"]})
-    t(s, "getOpengResultListInfoServcPreparPcDetail", {"inqryDiv": "2", "bidNtceNo": pre[0]["bidNtceNo"]})
+    t(s, "getOpengResultListInfoOpengCompt", {"bidNtceNo": pre[0]["bidNtceNo"], "bidNtceOrd": pre[0].get("bidNtceOrd", "000"), "bidClsfcNo": pre[0].get("bidClsfcNo", "0"), "rbidNo": pre[0].get("rbidNo", "0")})
 print("\nAPI calls:", c.calls + s.calls)

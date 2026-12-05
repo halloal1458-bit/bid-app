@@ -1,0 +1,23 @@
+name: 연결 점검
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 공공데이터포털 연결 확인
+        env:
+          KEY: ${{ secrets.DATA_GO_KR_KEY || secrets.G2B_API_KEY }}
+        run: |
+          for base in https://apis.data.go.kr http://apis.data.go.kr; do
+            for svc in "ad/BidPublicInfoService02/getBidPblancListInfoServc02" "ad/BidPublicInfoService/getBidPblancListInfoServc" "as/ScsbidInfoService/getOpengResultListInfoServc"; do
+              code=$(curl -s -o /tmp/r.txt -w "%{http_code} %{time_total}s" --max-time 20 -G "$base/1230000/$svc" \
+                --data-urlencode "ServiceKey=$KEY" -d type=json -d inqryDiv=1 -d numOfRows=1 -d pageNo=1 \
+                -d inqryBgnDt=$(date -d '-1 day' +%Y%m%d)0000 -d inqryEndDt=$(date +%Y%m%d)0000 || echo "FAIL")
+              echo "== $base/$svc -> $code"
+              head -c 300 /tmp/r.txt | sed "s/$KEY/***KEY***/g"; echo
+            done
+          done

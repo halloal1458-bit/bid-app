@@ -43,7 +43,7 @@ class ApiError(Exception):
 
 
 class G2BClient:
-    def __init__(self, service_key, endpoints=None, timeout=40):
+    def __init__(self, service_key, endpoints=None, timeout=25):
         self.endpoints = endpoints or BID_ENDPOINTS
         self.fields = {}  # 오퍼레이션별 응답 필드 이름 (점검용)
         key = service_key.strip()
@@ -52,10 +52,11 @@ class G2BClient:
         self.timeout = timeout
         self.preferred = 0  # 마지막으로 성공한 주소 번호
         self.calls = 0
+        self.dead = set()  # 연결 자체가 안 되는 주소
 
     def _get(self, url):
         last = None
-        for attempt in range(3):
+        for attempt in range(2):
             try:
                 req = urllib.request.Request(url, headers={"User-Agent": "busan-bid-bot/1.0"})
                 with urllib.request.urlopen(req, timeout=self.timeout) as r:
@@ -67,7 +68,7 @@ class G2BClient:
                 last = e
             except Exception as e:  # 연결 시간초과 등
                 last = e
-            time.sleep(3 * (attempt + 1))
+            time.sleep(2)
         raise ConnectionError(str(last))
 
     @staticmethod
@@ -102,6 +103,9 @@ class G2BClient:
         problems = []
         for idx in order:
             base, suffix = eps[idx]
+            host = base.split("/1230000")[0]
+            if host in self.dead:
+                continue
             q = dict(params)
             q.setdefault("type", "json")
             url = f"{base}/{operation}{suffix}?ServiceKey={self.key_param}&" + urllib.parse.urlencode(q)
@@ -110,6 +114,7 @@ class G2BClient:
                 status, text = self._get(url)
             except ConnectionError as e:
                 problems.append(f"{base}: 연결 실패 ({e})")
+                self.dead.add(host)
                 continue
             if status == 404 or not text.strip():
                 problems.append(f"{base}/{operation}{suffix}: 없음({status})")

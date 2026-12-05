@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>입찰전문요원</title>
+<meta name="theme-color" content="#f4f2ed">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="입찰전문요원">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="pc">
+<header class="top">
+  <div class="brand">
+    <span class="eyebrow">부산 건축사 · 나라장터 용역</span>
+    <h1>입찰전문요원</h1>
+  </div>
+  <p class="updated" id="updated">불러오는 중…</p>
+</header>
+<nav class="nav"><a href="pc.html" class="on">입찰</a><a href="compe/pc.html">설계공모</a><a href="result.html">개찰결과</a><a class="sw" href="index.html">모바일 화면</a></nav>
+<section class="summary" id="summary"></section>
+<section class="controls">
+  <input id="q" type="search" placeholder="공고명·기관 검색" autocomplete="off">
+  <div class="chips" id="cats"></div>
+  <div class="row">
+    <div class="seg" id="region">
+      <button data-v="all" class="on">전체 지역</button>
+      <button data-v="전국">전국</button>
+      <button data-v="local">부산 제한</button>
+    </div>
+    <select id="sort" aria-label="정렬"><option value="close">마감 임박순</option><option value="posted">최근 공고순</option><option value="price">금액 큰 순</option></select>
+  </div>
+  <label class="toggle"><input type="checkbox" id="showClosed"> 지난 공고도 보기</label>
+</section>
+<main id="list" class="list"></main>
+<footer class="foot">
+  <p>매일 아침 자동 수집 · 출처 조달청 나라장터(공공데이터포털)</p>
+  <p>추천 금액은 과거 사정률 통계로 낸 값이며 낙찰을 보장하지 않습니다. 투찰 전 공고 원문의 참가자격·하한율을 꼭 확인하세요.</p>
+  <p><a href="kakao.html">카카오톡 알림 연결</a></p>
+</footer>
+<script>window.APP = { mode: 'bid', base: '' };</script>
+<script src="app.js"></script>
+</body>
+</html>

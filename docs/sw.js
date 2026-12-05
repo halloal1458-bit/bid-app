@@ -1,6 +1,6 @@
 // 앱을 홈 화면에 설치할 수 있게 해주는 파일. 공고 데이터는 항상 최신을 먼저 시도합니다.
-const CACHE = 'ibchal-agent-v2';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'ibchal-agent-v3';
+const SHELL = ['./', 'index.html', 'pc.html', 'result.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -249,6 +249,50 @@ def price_info(client, no, item):
     return info
 
 
+# ---------------------------------------------------------------- 4. 개찰결과
+def opening_result(sclient, rec):
+    no = rec["no"]
+    q = {"inqryDiv": "2", "bidNtceNo": no, "numOfRows": "100", "pageNo": "1"}
+    rows, _ = sclient.call("getOpengResultListInfoOpengCompt", q)
+    rows = [r for r in rows if str(r.get("bidNtceNo", no)) == no]
+    if not rows:
+        return None
+    def rank(r):
+        try:
+            return int(str(r.get("opengRank", "999")).strip() or 999)
+        except ValueError:
+            return 999
+    rows.sort(key=rank)
+    top = rows[0]
+    res = {
+        "winner": str(top.get("prcbdrNm", "")).strip(),
+        "amount": int(to_num(top.get("bidprcAmt"))),
+        "rate": round(to_num(top.get("bidprcrt")), 4),
+        "bidders": len(rows),
+        "note": str(top.get("rmrk", "")).strip()[:40],
+    }
+    try:
+        pre, _ = sclient.call("getOpengResultListInfoServcPreparPcDetail", q)
+        for r in pre:
+            if to_num(r.get("plnprc")):
+                res["plnprc"] = int(to_num(r.get("plnprc")))
+                if to_num(r.get("bssamt")):
+                    res["sajeong"] = round(to_num(r["plnprc"]) / to_num(r["bssamt"]) * 100, 4)
+                break
+    except ApiError:
+        pass
+    b = rec.get("bid") or {}
+    if b.get("amount") and res.get("plnprc"):
+        lower = res["plnprc"] * (b.get("lwlt") or 87.745) / 100
+        if b["amount"] < lower:
+            res["verdict"] = "추천가가 낙찰하한 미달"
+        elif res["amount"] and b["amount"] < res["amount"]:
+            res["verdict"] = "추천가가 낙찰가보다 낮고 하한 이상"
+        elif res["amount"]:
+            res["verdict"] = "추천가가 낙찰가보다 높음"
+    return res if (res["winner"] or res["amount"]) else None
+
+
 # ---------------------------------------------------------------- 메인
 def build_record(it, cats, q, pinfo):
     no, ord_ = g(it, "bidNtceNo"), g(it, "bidNtceOrd") or "000"
@@ -304,8 +348,17 @@ def run(now=None, client=None, sclient=None, notify=True, log=print):
             checked[k] = today
             continue
         rec = build_record(it, cats, q, price_info(client, no, it))
+        if "공모" in title:
+            rec["compe"] = True
+            try:
+                rec["schedule"] = docs_check.schedule_from_documents(
+                    attachments(client, no, it), now.year, log)
+            except Exception as e:
+                log(f"  ! 공모 일정 추출 실패: {e}")
         if old:
             rec["firstSeen"], rec["changed"] = old.get("firstSeen", today), today
+            if old.get("schedule") and not rec.get("schedule"):
+                rec["schedule"] = old["schedule"]
         else:
             rec["firstSeen"] = today
             new_items.append(rec)
@@ -331,7 +384,24 @@ def run(now=None, client=None, sclient=None, notify=True, log=print):
             history = price.load_history()
     default_lwlt = float(cfg.get("기본_낙찰하한율", 87.745))
     for rec in by_no.values():
+        closed = (parse_dt(rec.get("close", "")) or now) <= now
+        if closed and rec.get("bid"):
+            continue  # 마감된 공고의 추천금액은 그대로 둠 (개찰결과와 비교용)
         price.recommend(rec, history, now.replace(tzinfo=None), default_lwlt)
+
+    # 개찰결과: 개찰일이 지난 공고의 1순위·예정가격을 붙임
+    if sclient is not None:
+        for rec in by_no.values():
+            od = parse_dt(rec.get("open", "")) or parse_dt(rec.get("close", ""))
+            if rec.get("result") or rec.get("cancelled") or not od or od > now or (now - od).days > 30:
+                continue
+            try:
+                res = opening_result(sclient, rec)
+                if res:
+                    rec["result"] = res
+                    log(f"  = 개찰결과 {rec['title'][:30]}: {res.get('winner', '-')}")
+            except Exception as e:
+                log(f"  ! 개찰결과 조회 실패 {rec['no']}: {e}")
 
     # 정리·저장
     cutoff = now - timedelta(days=int(cfg.get("보관_일수", 45)))

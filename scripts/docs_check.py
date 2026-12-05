@@ -235,3 +235,50 @@ def check_documents(links, home="부산", log=print):
             if cur[0] is not None and cur[1] is not None:
                 break
     return best  # (license, region, evidence, 파일명)
+
+
+# ---------------------------------------------------------------- 설계공모 일정
+SCHEDULE_KEYS = {
+    "참가등록": r"참가\s*(?:등록|신청)",
+    "질의": r"질의\s*(?:접수|응답)?",
+    "작품제출": r"(?:작품|설계\s*도서|공모안)\s*(?:제출|접수)",
+    "심사": r"(?:작품\s*)?심사",
+    "발표": r"(?:당선작|결과)\s*발표",
+}
+_DATE = r"(20\d{2})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})"
+
+
+def extract_schedule(text, year_hint=None):
+    """공모 공고문에서 참가등록·작품제출 등 날짜(마지막 날짜)를 뽑는다. {'참가등록': '2026-12-20', ...}"""
+    flat = re.sub(r"\s+", " ", text)
+    starts = sorted(m.start() for pat in SCHEDULE_KEYS.values() for m in re.finditer(pat, flat))
+    out = {}
+    for key, pat in SCHEDULE_KEYS.items():
+        for m in re.finditer(pat, flat):
+            nxt = next((x for x in starts if x >= m.end()), len(flat))
+            seg = flat[m.end():min(nxt, m.end() + 90)]
+            dates = re.findall(_DATE, seg)
+            if not dates and year_hint:
+                dates = [(str(year_hint), a, b) for a, b in re.findall(r"(\d{1,2})\s*[.\-/월]\s*(\d{1,2})\s*일?", seg)[:2]]
+            if dates:
+                y, mo, d = dates[-1]
+                try:
+                    out[key] = f"{int(y):04d}-{int(mo):02d}-{int(d):02d}"
+                    break
+                except ValueError:
+                    continue
+    return out
+
+
+def schedule_from_documents(links, year_hint=None, log=print):
+    for name, url in links:
+        try:
+            data, fname = download(url)
+            text = extract_text(data, fname or name)
+        except Exception as e:
+            log(f"    공모 일정 읽기 실패 {name}: {str(e)[:60]}")
+            continue
+        sch = extract_schedule(text, year_hint)
+        if sch:
+            return sch
+    return {}

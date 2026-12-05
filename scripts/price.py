@@ -17,6 +17,8 @@ from datetime import datetime, timedelta
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HIST_DIR = os.path.join(ROOT, "state", "history")
 KEEP_DAYS = 180
+BACKFILL_DAYS = 21   # 처음 실행 때 거꾸로 받아올 기간 (호출 한도 보호)
+MAX_DAYS_PER_RUN = 21
 
 
 def _num(v):
@@ -73,20 +75,21 @@ def update_history(client, now, log=print):
     """낙찰정보서비스에서 최근 개찰된 용역의 예비가격 상세를 받아 사정률 이력에 추가."""
     rows = load_history()
     last = last_history_date(rows)
-    start = (datetime.strptime(last, "%Y-%m-%d") if last else now.replace(tzinfo=None) - timedelta(days=90))
-    start = max(start, now.replace(tzinfo=None) - timedelta(days=90))
-    end = now.replace(tzinfo=None)
+    today0 = now.replace(tzinfo=None, hour=0, minute=0, second=0, microsecond=0)
+    start = datetime.strptime(last, "%Y-%m-%d") if last else today0 - timedelta(days=BACKFILL_DAYS)
+    start = max(start, today0 - timedelta(days=BACKFILL_DAYS))
+    end = min(today0, start + timedelta(days=MAX_DAYS_PER_RUN))  # 오늘 개찰분은 내일 받음
     added = 0
     known = {r[0] for r in rows}
     win_start = start
     while win_start < end:
-        win_end = min(win_start + timedelta(days=6, hours=23, minutes=59), end)
+        win_end = min(win_start + timedelta(hours=23, minutes=59), end)  # 하루 단위만 허용됨
         b, e = win_start.strftime("%Y%m%d0000"), win_end.strftime("%Y%m%d%H%M")
         # 1) 개찰결과 목록: 공고번호 → 기관
         inst = {}
         try:
             page = 1
-            while page <= 30:
+            while page <= 5:
                 items, total = client.call("getOpengResultListInfoServc", {
                     "inqryDiv": "1", "inqryBgnDt": b, "inqryEndDt": e, "numOfRows": "999", "pageNo": str(page)})
                 for it in items:
@@ -101,7 +104,7 @@ def update_history(client, now, log=print):
         grp = {}
         try:
             page = 1
-            while page <= 60:
+            while page <= 20:
                 items, total = client.call("getOpengResultListInfoServcPreparPcDetail", {
                     "inqryDiv": "1", "inqryBgnDt": b, "inqryEndDt": e, "numOfRows": "999", "pageNo": str(page)})
                 for it in items:

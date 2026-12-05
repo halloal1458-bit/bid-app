@@ -34,7 +34,7 @@ def attachment_links(item, extra_rows=()):
     rows = [item, *extra_rows]
     for row in rows:
         urls = {k: v for k, v in row.items() if isinstance(v, str) and v.startswith("http")
-                and ("url" in k.lower()) and "dtl" not in k.lower()}
+                and ("url" in k.lower()) and not k.lower().startswith("bidntce")}
         for k, v in urls.items():
             num = re.findall(r"\d+$", k)
             name = ""
@@ -56,7 +56,7 @@ def attachment_links(item, extra_rows=()):
 
 
 # ---------------------------------------------------------------- 내려받기·글자 추출
-def download(url, timeout=40):
+def download(url, timeout=25):
     req = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (busan-bid-bot)", "Referer": "https://www.g2b.go.kr/"})
     with urllib.request.urlopen(req, timeout=timeout) as r:

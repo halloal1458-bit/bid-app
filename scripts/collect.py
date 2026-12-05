@@ -140,7 +140,7 @@ def classify(title, cfg, licensed):
 def api_region(client, no, ord_, item):
     try:
         rows, _ = client.call("getBidPblancListInfoPrtcptPsblRgn",
-                              {"inqryDiv": "2", "bidNtceNo": no, "numOfRows": "100", "pageNo": "1"})
+                              {"inqryDiv": "2", "bidNtceNo": no, "bidNtceOrd": ord_, "numOfRows": "100", "pageNo": "1"})
     except ApiError:
         names = [str(v) for k, v in item.items() if "rgn" in k.lower() and v and "yn" not in k.lower()]
         names = [n for n in names if any(s in n for s in SIDO)]
@@ -153,18 +153,22 @@ def api_region(client, no, ord_, item):
 def api_license(client, no, ord_):
     try:
         rows, _ = client.call("getBidPblancListInfoLicenseLimit",
-                              {"inqryDiv": "2", "bidNtceNo": no, "numOfRows": "100", "pageNo": "1"})
+                              {"inqryDiv": "2", "bidNtceNo": no, "bidNtceOrd": ord_, "numOfRows": "100", "pageNo": "1"})
     except ApiError:
         return None
     rows = [r for r in rows if not r.get("bidNtceOrd") or str(r.get("bidNtceOrd")) == ord_] or rows
     return strings_from(rows, ["lcns", "indstryty", "permsn"])
 
 
-def attachments(client, no, item):
+DOC_BUDGET = {"left": 40}  # 한 번 실행에 첨부를 열어볼 공고 수 상한 (실행 시간·트래픽 보호)
+
+
+def attachments(client, no, item, ord_="000"):
     extra = []
-    for op in ("getBidPblancListInfoEorderAtchFileInfo", "getBidPblancListInfoAtchFileInfo"):
+    has_spec = any(k.startswith("ntceSpecDocUrl") and v for k, v in item.items())
+    for op in (() if has_spec else ("getBidPblancListInfoAtchFileInfo", "getBidPblancListInfoEorderAtchFileInfo")):
         try:
-            rows, _ = client.call(op, {"inqryDiv": "2", "bidNtceNo": no, "numOfRows": "50", "pageNo": "1"})
+            rows, _ = client.call(op, {"inqryDiv": "2", "bidNtceNo": no, "bidNtceOrd": ord_, "numOfRows": "50", "pageNo": "1"})
             extra.extend(rows)
         except ApiError:
             pass
@@ -199,8 +203,9 @@ def qualify(client, no, ord_, item, licensed, cfg, home, log=print):
         res["checks"].append("면허(나라장터)")
 
     # 그래도 모르면 첨부 공고문·과업지시서 열어보기
-    if lic is None or region is None:
-        links = attachments(client, no, item)
+    if (lic is None or region is None) and DOC_BUDGET["left"] > 0:
+        DOC_BUDGET["left"] -= 1
+        links = attachments(client, no, item, ord_)[:3]
         if links:
             d_lic, d_reg, ev, fname = docs_check.check_documents(links, home, log=log)
             if d_reg and d_reg.startswith("other:"):
@@ -227,7 +232,7 @@ def qualify(client, no, ord_, item, licensed, cfg, home, log=print):
 
 
 # ---------------------------------------------------------------- 3. 기초금액·하한율
-def price_info(client, no, item):
+def price_info(client, no, item, ord_="000"):
     info = {
         "base": to_num(g(item, "bssamt")),
         "lwlt": to_num(g(item, "sucsfbidLwltRate")),
@@ -237,7 +242,7 @@ def price_info(client, no, item):
     if not info["base"]:
         try:
             rows, _ = client.call("getBidPblancListInfoServcBsisAmount",
-                                  {"inqryDiv": "2", "bidNtceNo": no, "numOfRows": "10", "pageNo": "1"})
+                                  {"inqryDiv": "2", "bidNtceNo": no, "bidNtceOrd": ord_, "numOfRows": "10", "pageNo": "1"})
             for r in rows:
                 info["base"] = info["base"] or to_num(r.get("bssamt"))
                 for k, v in r.items():
@@ -252,7 +257,7 @@ def price_info(client, no, item):
 # ---------------------------------------------------------------- 4. 개찰결과
 def opening_result(sclient, rec):
     no = rec["no"]
-    q = {"inqryDiv": "2", "bidNtceNo": no, "numOfRows": "100", "pageNo": "1"}
+    q = {"inqryDiv": "2", "bidNtceNo": no, "bidNtceOrd": rec.get("ord", "000"), "numOfRows": "100", "pageNo": "1"}
     rows, _ = sclient.call("getOpengResultListInfoOpengCompt", q)
     rows = [r for r in rows if str(r.get("bidNtceNo", no)) == no]
     if not rows:
@@ -347,12 +352,12 @@ def run(now=None, client=None, sclient=None, notify=True, log=print):
         if q is None:
             checked[k] = today
             continue
-        rec = build_record(it, cats, q, price_info(client, no, it))
+        rec = build_record(it, cats, q, price_info(client, no, it, ord_))
         if "공모" in title:
             rec["compe"] = True
             try:
                 rec["schedule"] = docs_check.schedule_from_documents(
-                    attachments(client, no, it), now.year, log)
+                    attachments(client, no, it, ord_)[:3], now.year, log)
             except Exception as e:
                 log(f"  ! 공모 일정 추출 실패: {e}")
         if old:
@@ -370,7 +375,7 @@ def run(now=None, client=None, sclient=None, notify=True, log=print):
         d = parse_dt(rec.get("close", ""))
         if not rec.get("base") and not rec.get("cancelled") and d and d > now:
             if price.is_price_bid(rec):
-                pi = price_info(client, rec["no"], {})
+                pi = price_info(client, rec["no"], {}, rec.get("ord", "000"))
                 if pi["base"]:
                     rec["base"], rec["range"] = pi["base"], pi["range"]
 

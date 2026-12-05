@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<rect width="1024" height="1024" fill="#0f2a24"/>
+<path d="M512 150 L820 262 V520 C820 700 690 820 512 884 C334 820 204 700 204 520 V262 Z" fill="#d9b25c"/>
+<path d="M512 205 L770 300 V520 C770 670 662 772 512 828 C362 772 254 670 254 520 V300 Z" fill="#0f2a24"/>
+<g fill="none" stroke="#d9b25c" stroke-width="34" stroke-linejoin="round">
+<path d="M352 560 L512 420 L672 560"/><path d="M392 528 V690 H632 V528"/>
+</g>
+<path d="M512 300 l17 36 40 5 -29 27 8 39 -36 -20 -36 20 8 -39 -29 -27 40 -5z" fill="#d9b25c"/>
+<text x="512" y="780" text-anchor="middle" font-family="Noto Sans CJK KR" font-weight="900" font-size="74" fill="#d9b25c" letter-spacing="10">입찰</text>
+</svg>

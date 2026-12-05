@@ -1,0 +1,438 @@
+"""매일 아침 실행: 공고 수집 → 참가자격 확인(API → 첨부 공고문) → 추천 투찰금액 → 앱 데이터 → 카카오톡.
+
+필요한 환경변수 (GitHub Secrets):
+  DATA_GO_KR_KEY      공공데이터포털 인증키 (입찰공고정보서비스 + 낙찰정보서비스 둘 다 활용신청)
+  KAKAO_REST_KEY / KAKAO_CLIENT_SECRET / TOKEN_PASSWORD   카카오 알림용
+  APP_URL             앱 주소 (워크플로가 자동으로 넣음)
+"""
+import json
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from g2b import G2BClient, ApiError, SCSBID_ENDPOINTS  # noqa: E402
+import docs_check  # noqa: E402
+import kakao  # noqa: E402
+import price  # noqa: E402
+
+KST = timezone(timedelta(hours=9))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_FILE = os.path.join(ROOT, "docs", "data", "bids.json")
+CHECKED_FILE = os.path.join(ROOT, "state", "checked.json")
+STATUS_FILE = os.path.join(ROOT, "state", "last_run.json")
+FIELDS_FILE = os.path.join(ROOT, "state", "api_fields.json")
+ARCHITECT_CODE = "4817"  # 나라장터 업종코드: 건축사사무소
+
+SIDO = ["서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원",
+        "충북", "충남", "충청", "전북", "전남", "전라", "경북", "경남", "경상", "제주"]
+APP_NAME = "입찰전문요원"
+
+
+def load_json(path, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return default
+
+
+def save_json(path, obj, compact=False):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=None if compact else 1,
+                  separators=(",", ":") if compact else None)
+
+
+def g(item, *keys):
+    for k in keys:
+        v = item.get(k)
+        if v not in (None, ""):
+            return str(v).strip()
+    return ""
+
+
+def to_num(s):
+    try:
+        return float(str(s).replace(",", "").replace("%", ""))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def strings_from(items, key_hints):
+    out = []
+    for it in items:
+        picked = [str(v) for k, v in it.items() if any(h in k.lower() for h in key_hints) and v]
+        if not picked:
+            picked = [str(v) for k, v in it.items()
+                      if isinstance(v, str) and v and not k.lower().startswith(("bidntce", "rgstdt", "lmtsno"))]
+        out.extend(p.strip() for p in picked if p.strip())
+    return out
+
+
+def parse_dt(s):
+    s = (s or "").strip().replace("/", "-")
+    for cut, fmt in ((19, "%Y-%m-%d %H:%M:%S"), (16, "%Y-%m-%d %H:%M"), (12, "%Y%m%d%H%M"), (10, "%Y-%m-%d")):
+        try:
+            return datetime.strptime(s[:cut], fmt).replace(tzinfo=KST)
+        except ValueError:
+            continue
+    return None
+
+
+# ---------------------------------------------------------------- 1. 공고 모으기
+def fetch_pages(client, op, params, max_pages=40, log=print):
+    out, page = [], 1
+    while page <= max_pages:
+        items, total = client.call(op, {**params, "numOfRows": "500", "pageNo": str(page)})
+        out.extend(items)
+        if not items or len(out) >= total:
+            break
+        page += 1
+    log(f"  {op}{' ' + params.get('indstrytyCd', '') if params.get('indstrytyCd') else ''}: {len(out)}건")
+    return out
+
+
+def latest_by_no(rows):
+    latest = {}
+    for it in rows:
+        no = g(it, "bidNtceNo")
+        if not no:
+            continue
+        o = g(it, "bidNtceOrd") or "000"
+        if no not in latest or o > (g(latest[no], "bidNtceOrd") or "000"):
+            latest[no] = it
+    return latest
+
+
+def gather(client, cfg, now, log=print):
+    days = max(1, min(7, int(cfg.get("조회_일수", 3))))
+    rng = {"inqryDiv": "1", "inqryBgnDt": (now - timedelta(days=days)).strftime("%Y%m%d0000"),
+           "inqryEndDt": now.strftime("%Y%m%d%H%M")}
+    log(f"조회 기간: {rng['inqryBgnDt']} ~ {rng['inqryEndDt']}")
+    # (가) 건축사사무소(4817) 업종제한 공고 — 공고명과 관계없이 전부
+    arch = {}
+    try:
+        rows = fetch_pages(client, "getBidPblancListInfoServcPPSSrch", {**rng, "indstrytyCd": ARCHITECT_CODE}, log=log)
+        arch = latest_by_no(rows)
+    except ApiError as e:
+        log(f"  ! 업종코드 조회 실패 (공고명 방식으로만 진행): {e}")
+    # (나) 용역 전체 — 업종제한이 없는 공고는 공고명·면허·첨부로 판정
+    allrows = latest_by_no(fetch_pages(client, "getBidPblancListInfoServc", rng, log=log))
+    merged = dict(allrows)
+    for no, it in arch.items():
+        if no not in merged or (g(it, "bidNtceOrd") or "000") >= (g(merged[no], "bidNtceOrd") or "000"):
+            merged[no] = it
+    return merged, set(arch)
+
+
+# ---------------------------------------------------------------- 2. 참가자격 확인
+def classify(title, cfg, licensed):
+    if any(x in title for x in cfg["제외_키워드"]):
+        return None
+    cats = [c for c, kws in cfg["업무_키워드"].items() if any(k in title for k in kws)]
+    if not cats and licensed:
+        cats = ["기타"]  # 건축사 면허 공고지만 설계·감리·연구 단어가 없는 것
+    return cats or None
+
+
+def api_region(client, no, ord_, item):
+    try:
+        rows, _ = client.call("getBidPblancListInfoPrtcptPsblRgn",
+                              {"inqryDiv": "2", "bidNtceNo": no, "numOfRows": "100", "pageNo": "1"})
+    except ApiError:
+        names = [str(v) for k, v in item.items() if "rgn" in k.lower() and v and "yn" not in k.lower()]
+        names = [n for n in names if any(s in n for s in SIDO)]
+        return (names or None), False
+    rows = [r for r in rows if not r.get("bidNtceOrd") or str(r.get("bidNtceOrd")) == ord_] or rows
+    names = [n for n in strings_from(rows, ["rgn"]) if any(s in n for s in SIDO) or "전국" in n]
+    return names, True
+
+
+def api_license(client, no, ord_):
+    try:
+        rows, _ = client.call("getBidPblancListInfoLicenseLimit",
+                              {"inqryDiv": "2", "bidNtceNo": no, "numOfRows": "100", "pageNo": "1"})
+    except ApiError:
+        return None
+    rows = [r for r in rows if not r.get("bidNtceOrd") or str(r.get("bidNtceOrd")) == ord_] or rows
+    return strings_from(rows, ["lcns", "indstryty", "permsn"])
+
+
+def attachments(client, no, item):
+    extra = []
+    for op in ("getBidPblancListInfoEorderAtchFileInfo", "getBidPblancListInfoAtchFileInfo"):
+        try:
+            rows, _ = client.call(op, {"inqryDiv": "2", "bidNtceNo": no, "numOfRows": "50", "pageNo": "1"})
+            extra.extend(rows)
+        except ApiError:
+            pass
+    return docs_check.attachment_links(item, extra)
+
+
+def qualify(client, no, ord_, item, licensed, cfg, home, log=print):
+    """→ dict(ok, region, regionNote, license, checks[], flags[], evidence, doc) 또는 None(제외)"""
+    res = {"checks": [], "flags": [], "evidence": "", "doc": ""}
+    # 지역
+    names, region_known = api_region(client, no, ord_, item)
+    region = None
+    if names is not None:
+        if not names or any("전국" in n for n in names):
+            region = "전국"
+        elif any(home in n for n in names):
+            region = home
+        else:
+            return None  # 다른 지역 제한
+        res["checks"].append("지역(나라장터)")
+    # 면허
+    lic = True if licensed else None
+    lic_text = "건축사사무소(4817)" if licensed else ""
+    if lic is None:
+        lnames = api_license(client, no, ord_)
+        if lnames:
+            lic_text = " / ".join(sorted(set(lnames)))[:120]
+            lic = any(k in lic_text for k in cfg["면허_키워드"]) or ARCHITECT_CODE in lic_text
+            if not lic:
+                return None  # 건축사 아닌 면허만
+    if lic:
+        res["checks"].append("면허(나라장터)")
+
+    # 그래도 모르면 첨부 공고문·과업지시서 열어보기
+    if lic is None or region is None:
+        links = attachments(client, no, item)
+        if links:
+            d_lic, d_reg, ev, fname = docs_check.check_documents(links, home, log=log)
+            if d_reg and d_reg.startswith("other:"):
+                return None
+            if lic is None and d_lic is False:
+                return None
+            if lic is None and d_lic:
+                lic, lic_text = True, lic_text or "공고문: 건축사"
+                res["checks"].append("면허(공고문)")
+            if d_reg and (region is None or d_reg != "전국"):
+                region = d_reg  # 공고문에 지역 조건이 적혀 있으면 그쪽을 따름
+                res["checks"].append("지역(공고문)")
+            res["evidence"], res["doc"] = ev, fname
+        if lic is None:
+            # 공고명이 건축 관련일 때만 '직접 확인' 표시로 남김
+            if not any(w in g(item, "bidNtceNm") for w in cfg.get("건축_단어", [])):
+                return None
+            res["flags"].append("자격 직접 확인")
+        if region is None:
+            region = "전국"
+            res["flags"].append("지역 직접 확인")
+    res.update(region=region, regionNote=", ".join(sorted(set(names or [])))[:60], license=lic_text)
+    return res
+
+
+# ---------------------------------------------------------------- 3. 기초금액·하한율
+def price_info(client, no, item):
+    info = {
+        "base": to_num(g(item, "bssamt")),
+        "lwlt": to_num(g(item, "sucsfbidLwltRate")),
+        "priceMethod": g(item, "prearngPrceDcsnMthdNm"),
+        "range": 0,
+    }
+    if not info["base"]:
+        try:
+            rows, _ = client.call("getBidPblancListInfoServcBsisAmount",
+                                  {"inqryDiv": "2", "bidNtceNo": no, "numOfRows": "10", "pageNo": "1"})
+            for r in rows:
+                info["base"] = info["base"] or to_num(r.get("bssamt"))
+                for k, v in r.items():
+                    if "rng" in k.lower() and "rate" in k.lower() and to_num(v):
+                        info["range"] = max(info["range"], abs(to_num(v)))
+        except ApiError:
+            pass
+    info["range"] = 3 if info["range"] >= 2.5 else 2
+    return info
+
+
+# ---------------------------------------------------------------- 메인
+def build_record(it, cats, q, pinfo):
+    no, ord_ = g(it, "bidNtceNo"), g(it, "bidNtceOrd") or "000"
+    return {
+        "id": f"{no}-{ord_}", "no": no, "ord": ord_,
+        "title": g(it, "bidNtceNm"), "org": g(it, "ntceInsttNm"), "demand": g(it, "dminsttNm"),
+        "cats": cats, "region": q["region"], "regionNote": q["regionNote"],
+        "license": q["license"], "checks": q["checks"], "flags": q["flags"],
+        "evidence": q["evidence"], "doc": q["doc"],
+        "kind": g(it, "ntceKindNm"), "posted": g(it, "bidNtceDt", "rgstDt"),
+        "close": g(it, "bidClseDt"), "open": g(it, "opengDt"),
+        "price": int(to_num(g(it, "presmptPrce"))), "budget": int(to_num(g(it, "asignBdgtAmt"))),
+        "method": g(it, "cntrctCnclsMthdNm"), "award": g(it, "sucsfbidMthdNm"),
+        "url": g(it, "bidNtceDtlUrl", "bidNtceUrl"), **pinfo,
+    }
+
+
+def run(now=None, client=None, sclient=None, notify=True, log=print):
+    now = now or datetime.now(KST)
+    today = now.strftime("%Y-%m-%d")
+    cfg = load_json(os.path.join(ROOT, "config.json"), {})
+    key = os.environ.get("DATA_GO_KR_KEY", "").strip()
+    if client is None:
+        if not key:
+            log("DATA_GO_KR_KEY 가 아직 등록되지 않아 수집을 건너뜁니다.")
+            return {"ok": True, "skipped": True}
+        client = G2BClient(key)
+        sclient = G2BClient(key, SCSBID_ENDPOINTS)
+
+    store = load_json(DATA_FILE, {"items": []})
+    by_no = {x["no"]: x for x in store.get("items", [])}
+    checked = load_json(CHECKED_FILE, {})
+    home = cfg.get("우리_지역", "부산")
+
+    latest, arch_nos = gather(client, cfg, now, log)
+    new_items, cand = [], 0
+    for no, it in latest.items():
+        title, ord_ = g(it, "bidNtceNm"), g(it, "bidNtceOrd") or "000"
+        k = f"{no}-{ord_}"
+        old = by_no.get(no)
+        if "취소" in g(it, "ntceKindNm"):
+            if old:
+                old["cancelled"] = True
+            continue
+        cats = classify(title, cfg, no in arch_nos)
+        if not cats:
+            continue
+        cand += 1
+        if (old and old["ord"] == ord_) or k in checked:
+            continue
+        q = qualify(client, no, ord_, it, no in arch_nos, cfg, home, log)
+        if q is None:
+            checked[k] = today
+            continue
+        rec = build_record(it, cats, q, price_info(client, no, it))
+        if old:
+            rec["firstSeen"], rec["changed"] = old.get("firstSeen", today), today
+        else:
+            rec["firstSeen"] = today
+            new_items.append(rec)
+        by_no[no] = rec
+        log(f"  + [{','.join(cats)}|{rec['region']}|{'/'.join(rec['checks']) or '확인필요'}] {title}")
+
+    # 진행 중인데 기초금액이 아직 없는 공고는 다시 확인
+    for rec in by_no.values():
+        d = parse_dt(rec.get("close", ""))
+        if not rec.get("base") and not rec.get("cancelled") and d and d > now:
+            if price.is_price_bid(rec):
+                pi = price_info(client, rec["no"], {})
+                if pi["base"]:
+                    rec["base"], rec["range"] = pi["base"], pi["range"]
+
+    # 사정률 이력 → 추천 금액
+    history = []
+    if sclient is not None:
+        try:
+            history = price.update_history(sclient, now, log)
+        except Exception as e:
+            log(f"  ! 사정률 이력 갱신 실패: {e}")
+            history = price.load_history()
+    default_lwlt = float(cfg.get("기본_낙찰하한율", 87.745))
+    for rec in by_no.values():
+        price.recommend(rec, history, now.replace(tzinfo=None), default_lwlt)
+
+    # 정리·저장
+    cutoff = now - timedelta(days=int(cfg.get("보관_일수", 45)))
+    items = [x for x in by_no.values()
+             if not ((parse_dt(x.get("close", "")) or parse_dt(x.get("posted", "")) or now) < cutoff)]
+    items.sort(key=lambda x: x.get("posted", ""), reverse=True)
+    checked = {k: v for k, v in checked.items() if v >= (now - timedelta(days=14)).strftime("%Y-%m-%d")}
+    save_json(DATA_FILE, {"app": APP_NAME, "updated": now.strftime("%Y-%m-%d %H:%M"), "runDate": today,
+                          "newCount": len(new_items), "historyCount": len(history), "items": items})
+    save_json(CHECKED_FILE, checked)
+    fields = {**client.fields, **(sclient.fields if sclient else {})}
+    if fields:
+        save_json(FIELDS_FILE, fields)
+    log(f"결과: 후보 {cand}건 → 새로 포함 {len(new_items)}건 (API 호출 {client.calls + (sclient.calls if sclient else 0)}회)")
+
+    result = {"ok": True, "new": len(new_items), "kakao": None}
+    if notify:
+        result["kakao"] = notify_kakao(new_items, items, cfg, now, log)
+    save_json(STATUS_FILE, {"time": now.strftime("%Y-%m-%d %H:%M"), **result})
+    return result
+
+
+# ---------------------------------------------------------------- 카카오톡
+def dday(close, now):
+    d = parse_dt(close)
+    if not d:
+        return ""
+    n = (d.date() - now.date()).days
+    return "D-day" if n == 0 else (f"D-{n}" if n > 0 else "마감")
+
+
+def won(n):
+    return f"{n:,}원"
+
+
+def make_message(new_items, all_items, now):
+    md = f"{now.month}/{now.day}"
+    open_items = [x for x in all_items if not x.get("cancelled") and dday(x.get("close", ""), now) not in ("", "마감")]
+    soon = [x for x in open_items if dday(x["close"], now) in ("D-day", "D-1", "D-2")]
+    head = f"[{APP_NAME}] {md}"
+    if not new_items:
+        text = f"{head}\n새 공고 없음 · 진행 중 {len(open_items)}건"
+        if soon:
+            text += f"\n마감 임박 {len(soon)}건"
+            b = soon[0].get("bid", {})
+            if b.get("amount"):
+                text += f"\n• {soon[0]['title'][:20]}… 추천 {won(b['amount'])}"
+        return text[:200]
+    lines = [f"{head} 새 공고 {len(new_items)}건"]
+    shown = 0
+    for x in new_items[:5]:
+        tag = "전국" if x["region"] == "전국" else x["region"]
+        t = x["title"] if len(x["title"]) <= 22 else x["title"][:21] + "…"
+        line = f"• [{tag}] {t} {dday(x['close'], now) or ''}"
+        if len("\n".join(lines + [line])) > 180:
+            break
+        lines.append(line)
+        shown += 1
+    if len(new_items) > shown:
+        lines.append(f"외 {len(new_items) - shown}건")
+    if soon and len("\n".join(lines)) < 185:
+        lines.append(f"마감 임박 {len(soon)}건")
+    return "\n".join(lines)[:200]
+
+
+def notify_kakao(new_items, all_items, cfg, now, log=print):
+    if not new_items and not cfg.get("새공고_없을때도_알림", True):
+        return "skip"
+    rest = os.environ.get("KAKAO_REST_KEY", "").strip()
+    pw = os.environ.get("TOKEN_PASSWORD", "").strip()
+    if not rest or not pw:
+        log("카카오 설정이 없어 알림을 건너뜁니다.")
+        return "not-configured"
+    text = make_message(new_items, all_items, now)
+    log("카카오 메시지:\n" + text)
+    try:
+        token, _ = kakao.get_access_token(rest, os.environ.get("KAKAO_CLIENT_SECRET", "").strip(), pw)
+        kakao.send_text(token, text, os.environ.get("APP_URL", "https://github.com"))
+        log("카카오톡 전송 완료")
+        return "sent"
+    except Exception as e:
+        log(f"::error::카카오톡 전송 실패: {e}")
+        return f"failed: {e}"
+
+
+def check_status():
+    st = load_json(STATUS_FILE, {})
+    if not st.get("ok", True):
+        print(f"::error::수집 실패: {st.get('error')}")
+        sys.exit(1)
+    if str(st.get("kakao", "")).startswith("failed"):
+        print(f"::error::{st['kakao']}")
+        sys.exit(1)
+    print("이상 없음")
+
+
+if __name__ == "__main__":
+    if "--check" in sys.argv:
+        check_status()
+        sys.exit(0)
+    try:
+        run()
+    except ApiError as e:
+        print(f"::error::나라장터 API 오류: {e}")
+        save_json(STATUS_FILE, {"time": datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "ok": False, "error": str(e)})

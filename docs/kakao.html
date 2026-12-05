@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>입찰전문요원 · 카카오톡 연결</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+<style>
+  .wrap{max-width:560px;margin:0 auto;padding:28px 18px 60px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+  .box h2{margin:0 0 8px;font-size:16px}
+  .box p,.box li{font-size:14px;color:var(--mute)}
+  code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all;background:var(--paper);padding:2px 6px;border-radius:6px;color:var(--ink)}
+  input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--paper);color:var(--ink)}
+  .btn{display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:10px;background:#fee500;color:#191600;font:inherit;font-weight:700;cursor:pointer;text-align:center;text-decoration:none}
+  .btn.dark{background:var(--ink);color:var(--paper)}
+  .code{font-size:15px;padding:12px;display:block;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="eyebrow">처음 한 번만</span>
+  <h1>카카오톡 알림 연결</h1>
+
+  <div id="step1" class="box">
+    <h2>1. 카카오 앱 REST API 키 입력</h2>
+    <p>카카오 개발자 사이트에서 만든 앱의 <b>REST API 키</b>를 붙여넣으세요. 이 키는 이 기기에만 잠시 저장됩니다.</p>
+    <p>카카오 쪽 <b>리다이렉트 URI</b>에는 아래 주소를 그대로 등록해야 합니다.</p>
+    <p><span class="mono" id="redirect"></span></p>
+    <input id="key" placeholder="REST API 키" autocomplete="off">
+    <button class="btn" id="go">카카오 로그인으로 연결하기</button>
+  </div>
+
+  <div id="step2" class="box" hidden>
+    <h2>2. 아래 코드를 복사하세요</h2>
+    <p>코드는 몇 분 안에, 한 번만 쓸 수 있습니다. 바로 다음 단계로 가세요.</p>
+    <span class="mono code" id="code"></span>
+    <button class="btn dark" id="copy">코드 복사</button>
+    <h2 style="margin-top:20px">3. GitHub에서 연결 실행</h2>
+    <ol>
+      <li>아래 버튼으로 GitHub의 <b>카카오 연결</b> 화면을 엽니다.</li>
+      <li>오른쪽의 <b>Run workflow</b>를 누르고, 칸에 코드를 붙여넣은 뒤 초록색 <b>Run workflow</b>를 누릅니다.</li>
+      <li>1분쯤 뒤 카카오톡 <b>나와의 채팅</b>에 “연결 완료” 메시지가 오면 끝입니다.</li>
+    </ol>
+    <a class="btn dark" id="gh" target="_blank" rel="noopener">GitHub 카카오 연결 화면 열기 ↗</a>
+  </div>
+
+  <div id="err" class="box" hidden>
+    <h2>연결이 취소되었거나 오류가 났습니다</h2>
+    <p id="errmsg"></p>
+    <a class="btn dark" href="kakao.html">처음부터 다시</a>
+  </div>
+
+  <p class="foot" style="padding:16px 0"><a href="./">← 공고 앱으로</a></p>
+</div>
+<script>
+  const redirect = location.origin + location.pathname;
+  document.getElementById('redirect').textContent = redirect;
+  const owner = location.hostname.split('.')[0];
+  const seg = location.pathname.split('/').filter(Boolean);
+  const repo = seg.length > 1 ? seg[0] : owner + '.github.io';
+  document.getElementById('gh').href = `https://github.com/${owner}/${repo}/actions/workflows/kakao-connect.yml`;
+
+  const keyEl = document.getElementById('key');
+  try { keyEl.value = localStorage.getItem('kakaoRestKey') || ''; } catch {}
+  document.getElementById('go').onclick = () => {
+    const k = keyEl.value.trim();
+    if (!k) { keyEl.focus(); return; }
+    try { localStorage.setItem('kakaoRestKey', k); } catch {}
+    location.href = 'https://kauth.kakao.com/oauth/authorize?response_type=code&scope=talk_message'
+      + '&client_id=' + encodeURIComponent(k) + '&redirect_uri=' + encodeURIComponent(redirect);
+  };
+
+  const p = new URLSearchParams(location.search);
+  if (p.get('code')) {
+    document.getElementById('step1').hidden = true;
+    document.getElementById('step2').hidden = false;
+    document.getElementById('code').textContent = p.get('code');
+    document.getElementById('copy').onclick = async (e) => {
+      try { await navigator.clipboard.writeText(p.get('code')); e.target.textContent = '복사됨 ✓'; }
+      catch { e.target.textContent = '길게 눌러 직접 복사하세요'; }
+    };
+  } else if (p.get('error')) {
+    document.getElementById('step1').hidden = true;
+    document.getElementById('err').hidden = false;
+    document.getElementById('errmsg').textContent = (p.get('error_description') || p.get('error'));
+  }
+</script>
+</body>
+</html>

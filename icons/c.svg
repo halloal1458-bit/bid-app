@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<rect width="1024" height="1024" fill="#f3ede1"/>
+<rect x="182" y="182" width="660" height="660" rx="46" fill="#c7301b"/>
+<rect x="222" y="222" width="580" height="580" rx="20" fill="none" stroke="#f3ede1" stroke-width="16"/>
+<g font-family="Noto Serif CJK KR, Noto Sans CJK KR" font-weight="900" font-size="230" fill="#f3ede1" text-anchor="middle">
+<text x="392" y="485">입</text><text x="632" y="485">찰</text>
+<text x="392" y="745">요</text><text x="632" y="745">원</text>
+</g>
+</svg>

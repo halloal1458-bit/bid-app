@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs><pattern id="g" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#ffffff" stroke-opacity=".13" stroke-width="3"/></pattern></defs>
+<rect width="1024" height="1024" fill="#14407a"/>
+<rect width="1024" height="1024" fill="url(#g)"/>
+<g stroke="#ffffff" stroke-opacity=".55" stroke-width="6">
+<line x1="160" y1="836" x2="864" y2="836"/><line x1="160" y1="816" x2="160" y2="856"/><line x1="864" y1="816" x2="864" y2="856"/>
+</g>
+<text x="512" y="690" text-anchor="middle" font-family="Noto Sans CJK KR" font-weight="900" font-size="560" fill="#ffffff">입</text>
+<circle cx="806" cy="238" r="62" fill="#ffb21e"/>
+</svg>

@@ -1,0 +1,78 @@
+name: 입찰전문요원 매일 실행
+
+on:
+  schedule:
+    # 매일 한국시간 오전 6시 37분 (GitHub 사정으로 10~30분 늦어질 수 있음)
+    - cron: '37 21 * * *'
+  workflow_dispatch: {}   # Actions 화면에서 'Run workflow'로 지금 바로 실행
+  push:
+    branches: [main]      # 파일을 올리거나 고치면 앱 화면만 다시 배포
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: busan-bid
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 공고문 읽기 도구 설치 (HWP·PDF)
+        if: github.event_name != 'push'
+        run: |
+          pip install --quiet olefile || true
+          which pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils) || true
+
+      - name: 공고 수집 · 자격 확인 · 추천금액 · 카카오톡
+        if: github.event_name != 'push'
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
+          KAKAO_CLIENT_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
+          TOKEN_PASSWORD: ${{ secrets.TOKEN_PASSWORD }}
+        run: |
+          OWNER=$(echo "${GITHUB_REPOSITORY%%/*}" | tr 'A-Z' 'a-z')
+          NAME="${GITHUB_REPOSITORY#*/}"
+          if [ "$(echo "$NAME" | tr 'A-Z' 'a-z')" = "$OWNER.github.io" ]; then
+            export APP_URL="https://$OWNER.github.io/"
+          else
+            export APP_URL="https://$OWNER.github.io/$NAME/"
+          fi
+          python3 scripts/collect.py
+
+      - name: 결과 저장
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "busan-bid-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/data state
+          if git diff --cached --quiet; then echo "바뀐 내용 없음"; exit 0; fi
+          git commit -m "공고 업데이트 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+          git pull --rebase --quiet || true
+          git push
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: 문제 있었는지 확인
+        if: github.event_name != 'push'
+        run: python3 scripts/collect.py --check
+
+  deploy:
+    needs: collect
+    if: always() && needs.collect.result != 'cancelled'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

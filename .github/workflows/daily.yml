@@ -32,10 +32,10 @@ jobs:
       - name: 공고 수집 · 자격 확인 · 추천금액 · 카카오톡
         if: github.event_name != 'push'
         env:
-          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY || secrets.G2B_API_KEY }}
           KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
           KAKAO_CLIENT_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
-          TOKEN_PASSWORD: ${{ secrets.TOKEN_PASSWORD }}
+          TOKEN_PASSWORD: ${{ secrets.TOKEN_PASSWORD || secrets.KAKAO_CLIENT_SECRET }}
         run: |
           OWNER=$(echo "${GITHUB_REPOSITORY%%/*}" | tr 'A-Z' 'a-z')
           NAME="${GITHUB_REPOSITORY#*/}"

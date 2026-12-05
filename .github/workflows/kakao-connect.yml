@@ -22,7 +22,7 @@ jobs:
           KAKAO_CODE: ${{ inputs.code }}
           KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
           KAKAO_CLIENT_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
-          TOKEN_PASSWORD: ${{ secrets.TOKEN_PASSWORD }}
+          TOKEN_PASSWORD: ${{ secrets.TOKEN_PASSWORD || secrets.KAKAO_CLIENT_SECRET }}
         run: |
           echo "::add-mask::$KAKAO_CODE"
           python3 scripts/kakao_connect.py

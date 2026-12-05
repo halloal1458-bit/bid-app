@@ -15,6 +15,7 @@ from g2b import G2BClient, ApiError, SCSBID_ENDPOINTS  # noqa: E402
 import docs_check  # noqa: E402
 import kakao  # noqa: E402
 import price  # noqa: E402
+import push  # noqa: E402
 
 KST = timezone(timedelta(hours=9))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -346,9 +347,10 @@ def run(now=None, client=None, sclient=None, notify=True, log=print):
         save_json(FIELDS_FILE, fields)
     log(f"결과: 후보 {cand}건 → 새로 포함 {len(new_items)}건 (API 호출 {client.calls + (sclient.calls if sclient else 0)}회)")
 
-    result = {"ok": True, "new": len(new_items), "kakao": None}
+    result = {"ok": True, "new": len(new_items), "kakao": None, "push": None}
     if notify:
         result["kakao"] = notify_kakao(new_items, items, cfg, now, log)
+        result["push"] = notify_push(new_items, items, cfg, now, log)
     save_json(STATUS_FILE, {"time": now.strftime("%Y-%m-%d %H:%M"), **result})
     return result
 
@@ -416,13 +418,32 @@ def notify_kakao(new_items, all_items, cfg, now, log=print):
         return f"failed: {e}"
 
 
+def notify_push(new_items, all_items, cfg, now, log=print):
+    topic = os.environ.get("NTFY_TOPIC", "").strip()
+    if not topic:
+        log("NTFY_TOPIC 이 없어 안드로이드 푸시를 건너뜁니다.")
+        return "not-configured"
+    if not new_items and not cfg.get("새공고_없을때도_알림", True):
+        return "skip"
+    open_items = [x for x in all_items if not x.get("cancelled") and dday(x.get("close", ""), now) not in ("", "마감")]
+    try:
+        push.send_all(topic, new_items, open_items, os.environ.get("APP_URL", "https://github.com"),
+                      lambda c: dday(c, now), APP_NAME)
+        log("안드로이드 푸시 전송 완료")
+        return "sent"
+    except Exception as e:
+        log(f"::error::안드로이드 푸시 실패: {e}")
+        return f"failed: {e}"
+
+
 def check_status():
     st = load_json(STATUS_FILE, {})
     if not st.get("ok", True):
         print(f"::error::수집 실패: {st.get('error')}")
         sys.exit(1)
-    if str(st.get("kakao", "")).startswith("failed"):
-        print(f"::error::{st['kakao']}")
+    bad = [st[k] for k in ("kakao", "push") if str(st.get(k, "")).startswith("failed")]
+    if bad:
+        print("::error::" + " / ".join(bad))
         sys.exit(1)
     print("이상 없음")
 

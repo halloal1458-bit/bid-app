@@ -138,10 +138,17 @@ def update_history(client, now, log=print):
 
 
 # ---------------------------------------------------------------- 추천
+NEGOTIATION_WORDS = ("협상", "설계공모", "공모", "2단계", "기술제안", "제안서")
+
+
+def is_negotiation(rec):
+    txt = " ".join(str(rec.get(k, "")) for k in ("title", "method", "award", "priceMethod"))
+    return any(w in txt for w in NEGOTIATION_WORDS)
+
+
 def is_price_bid(rec):
     """하한율 이상 최저가로 가리는(가격이 승부인) 공고인지."""
-    txt = " ".join(str(rec.get(k, "")) for k in ("title", "method", "award", "priceMethod"))
-    if any(w in txt for w in ("협상", "설계공모", "공모", "2단계", "기술제안", "제안서")):
+    if is_negotiation(rec):
         return False
     return "복수" in str(rec.get("priceMethod", "")) or rec.get("lwlt", 0) > 0 or rec.get("base", 0) > 0
 
@@ -183,8 +190,11 @@ def best_rate(history, org, demand, rng, today):
 
 def recommend(rec, history, today, default_lwlt):
     """rec 에 rec['bid'] = {amount, rate, lwlt, basis} 또는 {none: 이유} 를 채운다."""
-    if not is_price_bid(rec):
+    if is_negotiation(rec):
         rec["bid"] = {"none": "협상·공모 방식이라 금액보다 제안 평가가 승부"}
+        return
+    if not is_price_bid(rec):
+        rec["bid"] = {"none": "낙찰 방식 정보 없음 — 공고 원문 확인"}
         return
     base = rec.get("base", 0)
     if not base:

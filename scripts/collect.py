@@ -128,8 +128,13 @@ def gather(client, cfg, now, log=print):
 
 
 # ---------------------------------------------------------------- 2. 참가자격 확인
+ALWAYS_EXCLUDE = ("건설사업관리", "안전점검", "정밀점검", "정밀안전", "안전진단")
+
+
 def classify(title, cfg, licensed):
-    if any(x in title for x in cfg["제외_키워드"]):
+    # 건축사 면허 공고는 사용자가 지정한 핵심 제외어만, 그 외는 설정의 제외어 전체 적용
+    words = [w for w in cfg["제외_키워드"] if w in ALWAYS_EXCLUDE] if licensed else cfg["제외_키워드"]
+    if any(x in title for x in words):
         return None
     cats = [c for c, kws in cfg["업무_키워드"].items() if any(k in title for k in kws)]
     if not cats and licensed:
@@ -178,6 +183,8 @@ def attachments(client, no, item, ord_="000"):
 def qualify(client, no, ord_, item, licensed, cfg, home, log=print):
     """→ dict(ok, region, regionNote, license, checks[], flags[], evidence, doc) 또는 None(제외)"""
     res = {"checks": [], "flags": [], "evidence": "", "doc": ""}
+    if not licensed and not any(w in g(item, "bidNtceNm") for w in cfg.get("건축_단어", [])):
+        return None  # 건축사 면허 공고도 아니고 공고명도 건축과 무관 → 조회 없이 제외
     # 지역
     names, region_known = api_region(client, no, ord_, item)
     region = None
@@ -203,7 +210,9 @@ def qualify(client, no, ord_, item, licensed, cfg, home, log=print):
         res["checks"].append("면허(나라장터)")
 
     # 그래도 모르면 첨부 공고문·과업지시서 열어보기
-    if (lic is None or region is None) and DOC_BUDGET["left"] > 0:
+    title = g(item, "bidNtceNm")
+    building = any(w in title for w in cfg.get("건축_단어", []))
+    if (lic is None or region is None) and (building or lic) and DOC_BUDGET["left"] > 0:
         DOC_BUDGET["left"] -= 1
         links = attachments(client, no, item, ord_)[:3]
         if links:
@@ -219,14 +228,14 @@ def qualify(client, no, ord_, item, licensed, cfg, home, log=print):
                 region = d_reg  # 공고문에 지역 조건이 적혀 있으면 그쪽을 따름
                 res["checks"].append("지역(공고문)")
             res["evidence"], res["doc"] = ev, fname
-        if lic is None:
-            # 공고명이 건축 관련일 때만 '직접 확인' 표시로 남김
-            if not any(w in g(item, "bidNtceNm") for w in cfg.get("건축_단어", [])):
-                return None
-            res["flags"].append("자격 직접 확인")
-        if region is None:
-            region = "전국"
-            res["flags"].append("지역 직접 확인")
+    if lic is None:
+        # 면허를 끝내 확인 못 했으면: 공고명이 건축 관련일 때만 '직접 확인' 표시로 남김
+        if not building:
+            return None
+        res["flags"].append("자격 직접 확인")
+    if region is None:
+        region = "전국"
+        res["flags"].append("지역 직접 확인")
     res.update(region=region, regionNote=", ".join(sorted(set(names or [])))[:60], license=lic_text)
     return res
 

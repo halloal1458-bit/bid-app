@@ -50,6 +50,7 @@ pre,.scroll{overflow-x:auto}
     <button type="submit" id="go">조회·검토</button>
   </form>
   <div id="msg" class="mute"></div>
+  <div id="away" class="mute" hidden>자동조회는 <a href="https://halloal1458-bit.github.io/bid-app/beopgyu/" target="_blank" rel="noopener">GitHub 주소에서 열기 ↗</a> — 이 화면에서는 수동 입력만 됩니다.</div>
 </div></header>
 
 <style>
@@ -332,7 +333,7 @@ const say=(t,err)=>{$("msg").textContent=t;$("msg").className=err?"err":"mute"};
 $("qform").addEventListener("submit",async ev=>{ev.preventDefault();const a=$("addr").value.trim();if(!a){render();return}
  say("브이월드에서 필지와 용도지역을 불러오는 중…");$("go").disabled=true;
  try{const r=await lookup(a);site={...r,sample:false};say(`불러왔습니다. 용도지역: ${r.zoneRaw||"확인 못함 — 기본값 적용, 수동 입력에서 바꾸세요"}`);render()}
- catch(e){const off=!/github\.io$/.test(location.hostname);say(e.message+(off?" — 이 화면에서는 외부 조회가 막혀 있습니다. 자동조회는 "+HOME+" 에서 쓰세요.":" — 자동조회가 안 되면 아래 ‘수동 입력’을 쓰세요."),true);render()}
+ catch(e){const off=!/github\.io$/.test(location.hostname);if(off){$("msg").className="err";$("msg").innerHTML=`이 Claude 화면에서는 외부 조회가 막혀 있습니다. 자동조회는 <a href="${HOME}" target="_blank" rel="noopener"><b>여기를 눌러 GitHub 주소에서 여세요 ↗</b></a>`}else say(e.message+" — 자동조회가 안 되면 아래 ‘수동 입력’을 쓰세요.",true);render()}
  finally{$("go").disabled=false}});
 
 /* ---------- 수동 입력 ---------- */
@@ -355,6 +356,7 @@ $("kSave").addEventListener("click",()=>{store.set("vwKey",$("kKey").value.trim(
 const SET=["sF1","sTy","sMax","sMin","sList","sPar","sSide","sRoad","sPk","sPkA","sHh","sArea","sDitch","use"];
 for(const id of SET){const v=store.get("set_"+id);if(v!=null){if($(id).type==="checkbox")$(id).checked=v==="1";else $(id).value=v}
  $(id).addEventListener("input",()=>{store.set("set_"+id,$(id).type==="checkbox"?($(id).checked?"1":"0"):$(id).value);render()})}
+if(!/github\.io$/.test(location.hostname))$("away").hidden=false;
 render();
 }
 </script>

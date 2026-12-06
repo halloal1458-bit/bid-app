@@ -231,14 +231,6 @@
   "tpEvalYn",
   "untyNtceNo"
  ],
- "getBidPblancListInfoPrtcptPsblRgn": [
-  "bidNtceNo",
-  "bidNtceOrd",
-  "bsnsDivNm",
-  "lmtSno",
-  "prtcptPsblRgnNm",
-  "rgstDt"
- ],
  "getOpengResultListInfoServc": [
   "bidClsfcNo",
   "bidNtceNm",
@@ -277,5 +269,27 @@
   "rbidNo",
   "rlOpengDt",
   "totRsrvtnPrceNum"
+ ],
+ "getOpengResultListInfoOpengCompt": [
+  "bidClsfcNo",
+  "bidNtceNo",
+  "bidNtceOrd",
+  "bidPrceEvlVal",
+  "bidprcAmt",
+  "bidprcDt",
+  "bidprcrt",
+  "cnsttyAccotBidAmtUrl",
+  "drwtNo1",
+  "drwtNo2",
+  "opengRank",
+  "opengRsltDivNm",
+  "prcbdrBizno",
+  "prcbdrCeoNm",
+  "prcbdrNm",
+  "rbidNo",
+  "rmrk",
+  "techEvlNaturVal",
+  "techEvlVal",
+  "totalEvlAmtVal"
  ]
 }

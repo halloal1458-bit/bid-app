@@ -1,10 +1,49 @@
 {
  "app": "입찰전문요원",
- "updated": "2026-12-06 07:25",
- "runDate": "2026-12-06",
- "newCount": 0,
- "historyCount": 4803,
+ "updated": "2026-12-07 07:27",
+ "runDate": "2026-12-07",
+ "newCount": 1,
+ "historyCount": 4809,
  "items": [
+  {
+   "id": "R26BK01882627-000",
+   "no": "R26BK01882627",
+   "ord": "000",
+   "title": "[수의시담]신도시 복합커뮤니티센터 건립공사 설계의도 구현 용역",
+   "org": "경상북도 안동시",
+   "demand": "경상북도 안동시",
+   "cats": [
+    "설계"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "",
+   "checks": [
+    "지역(나라장터)"
+   ],
+   "flags": [
+    "자격 직접 확인"
+   ],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-06 23:44:41",
+   "close": "2026-12-07 12:00:00",
+   "open": "2026-12-07 13:00:00",
+   "price": 45263636,
+   "budget": 49790000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01882627&bidPbancOrd=000",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-07",
+   "bid": {
+    "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   }
+  },
   {
    "id": "R26BK01880389-000",
    "no": "R26BK01880389",
@@ -371,7 +410,7 @@
     "rate": 100.1,
     "lwlt": 90.0,
     "same": 1,
-    "n": 3967,
+    "n": 3973,
     "lwltDefault": false
    }
   },
@@ -453,7 +492,7 @@
     "rate": 100.1,
     "lwlt": 84.95,
     "same": 3,
-    "n": 3967,
+    "n": 3973,
     "lwltDefault": false
    }
   },
@@ -493,6 +532,14 @@
    "firstSeen": "2026-12-05",
    "bid": {
     "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   },
+   "result": {
+    "winner": "주식회사 공감종합건축사사무소",
+    "amount": 18359100,
+    "rate": 90.0,
+    "bidders": 1,
+    "note": "정상",
+    "plnprc": 20399000
    }
   },
   {
@@ -578,6 +625,14 @@
    "firstSeen": "2026-12-05",
    "bid": {
     "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   },
+   "result": {
+    "winner": "주식회사 토브종합건축사사무소",
+    "amount": 14454000,
+    "rate": 90.0,
+    "bidders": 1,
+    "note": "정상",
+    "plnprc": 16060000
    }
   },
   {
@@ -831,6 +886,14 @@
    "firstSeen": "2026-12-05",
    "bid": {
     "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   },
+   "result": {
+    "winner": "스트레인지건축사사무소",
+    "amount": 17167000,
+    "rate": 90.002,
+    "bidders": 1,
+    "note": "정상",
+    "plnprc": 19074000
    }
   },
   {

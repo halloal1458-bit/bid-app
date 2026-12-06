@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>법규·규모검토</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 실무 검토서. 차분하고 정확하게, 결론 숫자가 먼저.
+   IDEA: 건축 도면 한 장 — 배치도와 단면도에 일조 한계선이 그려진 표제란 있는 검토 도면.
+   PICTURE: 대지 배치도(층별 건축가능선)와 정북 단면도.
+   COLOUR/TYPE: 도면지 흰색, 먹선, 토지이음 도시계획선 같은 빨강 하나. IBM Plex Sans KR.
+   LAYOUT: 위 입력줄, 그 아래 도면과 핵심 수치, 이어서 표 네 개와 설정. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#15171b);--paper:light-dark(#ffffff,#1d2025);--ink:light-dark(#17181a,#eceae4);--mute:light-dark(#6a6c70,#9a9ca2);--line:light-dark(#d9d6cc,#34373e);--red:light-dark(#c8321f,#ff6b55);--f1:light-dark(#cfe0f0,#24384f);--road:light-dark(#e6e4de,#2a2d33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.1;text-wrap:balance;margin:0}h2{font-size:22px;margin-bottom:12px}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px);max-width:1240px;margin:0 auto}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select,textarea{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+button{min-height:44px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:0 18px;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-weight:600;color:var(--mute);font-size:13px}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+a{color:var(--red)}.mute{color:var(--mute);font-size:14px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{border-bottom:2px solid var(--ink);background:var(--paper)}
+.top .band{display:grid;gap:14px}
+.title{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}.title h1{font-size:clamp(26px,3.4vw,36px)}
+.q{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.3fr) auto;gap:10px;align-items:end}
+.q label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+#msg{font-size:14px;min-height:1.4em}#msg.err{color:var(--red)}
+@media(max-width:700px){.q{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top"><div class="band">
+  <div class="title"><h1>지번 법규·규모검토</h1><span class="mute">용도지역 → 건폐율·용적률 → 정북일조 층별 면적 → 주차대수</span></div>
+  <form class="q" id="qform">
+    <label>지번 주소<input id="addr" placeholder="부산광역시 사하구 신평동 238" autocomplete="off"></label>
+    <label>계획 용도<select id="use"></select></label>
+    <button type="submit" id="go">조회·검토</button>
+  </form>
+  <div id="msg" class="mute"></div>
+</div></header>
+
+<style>
+.sheet{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px);align-items:start}
+.draw{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.sec{min-height:220px;margin-top:8px}
+.big{display:grid;gap:14px}
+.kp{border-top:2px solid var(--ink);padding-top:8px}
+.kp b{display:block;font-size:clamp(32px,4.2vw,48px);line-height:1.05;font-variant-numeric:tabular-nums}
+.kp span{font-size:14px;color:var(--mute)}
+.kp.red b{color:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+.sample{font-size:13px;color:var(--mute);margin-top:4px}
+@media(max-width:860px){.sheet{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section class="band">
+  <div class="sheet">
+    <div class="draw">
+      <div class="fig" id="planFig"><svg id="plan" role="img" aria-label="대지 배치도와 층별 건축가능 범위"></svg></div>
+      <div class="legend" id="legend"></div>
+      <div class="fig sec" id="secFig"><svg id="sect" role="img" aria-label="정북 방향 단면 일조 한계선"></svg></div>
+    </div>
+    <div class="big">
+      <div class="kp red"><b id="kGfa">–</b><span id="kGfaS">용적률 산정 연면적</span></div>
+      <div class="kp"><b id="kFl">–</b><span id="kFlS">층수</span></div>
+      <div class="kp"><b id="kPk">–</b><span id="kPkS">법정 주차대수</span></div>
+      <div class="kp"><b id="kBc">–</b><span id="kBcS">건폐율 / 용적률 한도</span></div>
+      <div class="sample" id="sampleNote"></div>
+    </div>
+  </div>
+</section>
+
+<style>.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px)}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band two">
+  <div><h2>대지 정보</h2><table class="stack" id="tLand"></table></div>
+  <div><h2>주차대수</h2><table class="stack" id="tPark"></table><p class="mute" id="parkNote"></p></div>
+</section>
+
+<section class="band">
+  <h2>층별 규모검토</h2>
+  <div class="scroll"><table id="tFloor"></table></div>
+  <p class="mute" id="floorNote"></p>
+</section>
+
+<section class="band">
+  <h2>적용 법규</h2>
+  <table class="stack" id="tLaw"></table>
+</section>
+
+<style>
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.set label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.set .wide{grid-column:1/-1}
+details{border-top:1px solid var(--line);padding-top:12px;margin-top:20px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+</style>
+<section class="band">
+  <h2>설정</h2>
+  <div class="set">
+    <label>1층 층고 (m)<input id="sF1" type="number" step="0.1" value="4.2"></label>
+    <label>기준층 층고 (m)<input id="sTy" type="number" step="0.1" value="3.6"></label>
+    <label>최대 층수<input id="sMax" type="number" step="1" value="7"></label>
+    <label>층별 층고 직접 입력 (쉼표로)<input id="sList" placeholder="예: 4.5, 3.6, 3.3"></label>
+    <label>최소 층면적 (㎡, 이보다 작으면 층 제외)<input id="sMin" type="number" step="1" value="30"></label>
+    <label>각 층 상부 난간·파라펫 (m)<input id="sPar" type="number" step="0.1" value="0"></label>
+    <label>인접대지 이격 (m)<input id="sSide" type="number" step="0.1" value="0.5"></label>
+    <label>도로 경계 이격 (m)<input id="sRoad" type="number" step="0.1" value="0.5"></label>
+    <label>주차 방식<select id="sPk"><option value="piloti">1층 필로티 (1층 면적에서 공제)</option><option value="outdoor">옥외 공지</option><option value="none">별도(지하 등) — 면적 공제 없음</option></select></label>
+    <label>주차 1대당 소요면적 (㎡)<select id="sPkA"><option value="12.5">12.5 — 도로에서 바로 진입</option><option value="25">25 — 내부 차로 포함</option></select></label>
+    <label>세대수 (주택 용도일 때)<input id="sHh" type="number" step="1" value="0"></label>
+    <label>대지면적 직접 입력 (㎡, 비우면 도형 면적)<input id="sArea" type="number" step="0.1"></label>
+    <label><span><input id="sDitch" type="checkbox" style="width:auto;min-height:0"> 구거를 도로처럼 보고 일조를 반대편 경계부터 적용</span></label>
+  </div>
+
+  <details id="manual">
+    <summary>수동 입력 — 자동조회가 안 될 때</summary>
+    <div class="set">
+      <label>지역<select id="mReg"><option value="busan">부산광역시 (조례 적용)</option><option value="nat">기타 지역 (법정 상한)</option></select></label>
+      <label>용도지역<select id="mZone"></select></label>
+      <label>도로변 길이 (m)<input id="mW" type="number" step="0.1" value="20"></label>
+      <label>대지 깊이 (m)<input id="mD" type="number" step="0.1" value="14"></label>
+      <label>도로 방향<select id="mDir"><option value="S">남측</option><option value="N">북측</option><option value="E">동측</option><option value="W">서측</option></select></label>
+      <label>도로 폭 (m)<input id="mRw" type="number" step="0.5" value="8"></label>
+      <label>정북 기준 회전 (°)<input id="mRot" type="number" step="1" value="0"></label>
+      <label class="wide">또는 대지 꼭짓점 좌표 (미터, 한 줄에 x,y — 위쪽이 정북. 도로에 붙은 변은 줄 끝에 "도")<textarea id="mXY" rows="4" placeholder="0,10.3&#10;21.5,16.7&#10;25.8,0 도&#10;1.3,3.1"></textarea></label>
+    </div>
+    <div class="row"><button type="button" id="mGo">수동 입력으로 검토</button></div>
+  </details>
+
+  <details id="keyBox">
+    <summary>브이월드 인증키 — 자동조회용</summary>
+    <div class="set">
+      <label class="wide">인증키<input id="kKey" autocomplete="off" placeholder="브이월드 인증키관리에서 복사"></label>
+      <label class="wide">등록한 서비스 URL (domain)<input id="kDom" placeholder="예: https://아이디.github.io"></label>
+    </div>
+    <p class="mute">자동조회 주소: <a href="https://halloal1458-bit.github.io/bid-app/beopgyu/">halloal1458-bit.github.io/bid-app/beopgyu</a> — 브이월드 서비스 URL은 https://halloal1458-bit.github.io 로 등록하세요. 키는 이 브라우저에만 저장됩니다. 브이월드는 등록한 서비스 URL에서 열린 페이지의 요청만 받으므로, 자동조회는 그 주소에 올린 이 페이지에서 동작합니다.</p>
+    <div class="row"><button type="button" class="ghost" id="kSave">저장</button></div>
+  </details>
+</section>
+</main>
+
+<script>
+{
+/* ---------- 기준 데이터 ---------- */
+// [이름, 법정건폐, 법정용적, 부산건폐, 부산용적, 일조적용, 시행령 별표]
+const ZONES=[
+["제1종전용주거지역",50,100,50,100,1,2],["제2종전용주거지역",50,150,40,120,1,3],
+["제1종일반주거지역",60,200,60,180,1,4],["제2종일반주거지역",60,250,60,220,1,5],
+["제3종일반주거지역",50,300,50,300,1,6],["준주거지역",70,500,60,400,0,7],
+["중심상업지역",90,1500,80,1300,0,8],["일반상업지역",80,1300,60,1000,0,9],
+["근린상업지역",70,900,60,700,0,10],["유통상업지역",80,1100,60,800,0,11],
+["전용공업지역",70,300,70,300,0,12],["일반공업지역",70,350,70,350,0,13],
+["준공업지역",70,400,70,400,0,14],["보전녹지지역",20,80,20,60,0,15],
+["생산녹지지역",20,100,20,80,0,16],["자연녹지지역",20,100,20,80,0,17],
+["보전관리지역",20,80,null,null,0,18],["생산관리지역",20,80,null,null,0,19],
+["계획관리지역",40,100,null,null,0,20],["농림지역",20,80,null,null,0,21],
+["자연환경보전지역",20,80,20,60,0,22]].map(z=>({name:z[0],nb:z[1],nf:z[2],bb:z[3],bf:z[4],sun:!!z[5],annex:z[6]}));
+// 부설주차 기준: 시설면적 ㎡당 1대 [부산 조례 별표7, 주차장법 시행령 별표1]
+const USES=[
+{k:"g1",name:"제1종 근린생활시설",b:134,n:200},{k:"g2",name:"제2종 근린생활시설",b:134,n:200},
+{k:"off",name:"업무시설",b:100,n:150},{k:"sal",name:"판매시설",b:100,n:150},
+{k:"cul",name:"문화·집회, 종교, 의료, 운동시설",b:100,n:150},{k:"lod",name:"숙박시설",b:134,n:200},
+{k:"fun",name:"위락시설",b:67,n:100},{k:"det",name:"단독주택",house:1},
+{k:"apt",name:"다가구·공동주택·오피스텔",unit:1},{k:"fac",name:"수련시설·공장",b:350,n:350},
+{k:"wh",name:"창고시설",b:400,n:400},{k:"etc",name:"그 밖의 건축물",b:null,n:300}];
+const EXEMPT={"도":"도로","천":"하천","철":"철도","공":"공원","유":"유지"};
+const LAW="https://www.law.go.kr/";const HOME="https://halloal1458-bit.github.io/bid-app/beopgyu/";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f1=v=>(Math.round(v*10)/10).toLocaleString("ko-KR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+$("use").innerHTML=USES.map(u=>`<option value="${u.k}">${u.name}</option>`).join("");
+$("mZone").innerHTML=ZONES.map(z=>`<option>${z.name}</option>`).join("");
+$("mZone").value="제2종일반주거지역";
+
+/* ---------- 예시: 사하구 신평동 238 (토지이음 확인도면에서 읽은 개략 형상) ---------- */
+let site={addr:"부산광역시 사하구 신평동 238",pnu:"2638010400102380000",jibun:"238대",zone:"제2종일반주거지역",busan:true,sample:true,
+ poly:[[0,10.31],[21.45,16.72],[25.77,0],[1.25,3.06]],
+ nb:[{jibun:"670 도",poly:[[1.25,3.06],[25.77,0],[25.77,-15],[1.25,-11.94]]},
+     {jibun:"458-1 구",poly:[[0,10.31],[1.25,3.06],[-1.5,3.06],[-1.5,10.31]]},
+     {jibun:"458-43 구",poly:[[21.45,16.72],[25.77,0],[28,0],[24,16.72]]},
+     {jibun:"239 대",poly:[[0,10.31],[21.45,16.72],[21.45,30],[0,24]]}]};
+$("addr").value=site.addr;$("use").value="g2";
+
+/* ---------- 기하 ---------- */
+const area=p=>Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1]},0))/2;
+function pip(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[d,e]=p[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c}
+function vint(p,x){const ys=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if((a[0]<=x&&b[0]>x)||(b[0]<=x&&a[0]>x))ys.push(a[1]+(x-a[0])*(b[1]-a[1])/(b[0]-a[0]))}ys.sort((m,n)=>m-n);const r=[];for(let i=0;i+1<ys.length;i+=2)r.push([ys[i],ys[i+1]]);return r}
+function merge(iv){iv.sort((a,b)=>a[0]-b[0]);const r=[];for(const v of iv){const l=r[r.length-1];if(l&&v[0]<=l[1]+0.02)l[1]=Math.max(l[1],v[1]);else r.push([v[0],v[1]])}return r}
+function segd(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((x-a[0])*dx+(y-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)}
+function kind(j){const m=String(j||"").trim().match(/([가-힣])$/);return m?m[1]:""}
+function edges(){const p=site.poly;return p.map((a,i)=>{const b=p[(i+1)%p.length];const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;let nx=(b[1]-a[1])/L,ny=-(b[0]-a[0])/L;if(pip(p,mx+nx*.3,my+ny*.3)){nx=-nx;ny=-ny}const n=site.nb.find(q=>pip(q.poly,mx+nx*.6,my+ny*.6));const k=n?kind(n.jibun):"";return{a,b,len:L,jibun:n?n.jibun:"",k,road:k==="도"}})}
+
+/* ---------- 설정 ---------- */
+function S(){const n=id=>parseFloat($(id).value);const list=$("sList").value.split(/[,\s]+/).map(Number).filter(v=>v>0);
+ const mx=Math.max(1,Math.min(30,Math.round(n("sMax"))||7));const hs=[];for(let i=0;i<mx;i++)hs.push(list[i]||(i===0?(n("sF1")||4.2):(list.length?list[list.length-1]:(n("sTy")||3.6))));
+ return{hs,par:n("sPar")||0,side:isNaN(n("sSide"))?.5:n("sSide"),road:isNaN(n("sRoad"))?.5:n("sRoad"),pk:$("sPk").value,minA:isNaN(n("sMin"))?30:n("sMin"),pkA:n("sPkA")||12.5,hh:Math.max(0,n("sHh")||0),area:n("sArea"),ditch:$("sDitch").checked,use:USES.find(u=>u.k===$("use").value)}}
+
+/* ---------- 주차 ---------- */
+function parking(u,A,busan,hh){
+ if(u.house){const r=busan?[180,120]:[150,100];const v=A<=50?0:A<=r[0]?1:1+(A-r[0])/r[1];return{raw:v,rule:busan?"50㎡ 초과 180㎡ 이하 1대, 초과 120㎡당 1대":"50㎡ 초과 150㎡ 이하 1대, 초과 100㎡당 1대"}}
+ if(u.unit)return{raw:hh,rule:"세대당 1대(전용 30㎡ 이하 0.5대) — 간이 산정, 세대수 입력"};
+ const per=busan&&u.b?u.b:u.n;return{raw:A/per,rule:`시설면적 ${per}㎡당 1대${busan&&!u.b?" (부산 기준 미확인, 법정기준)":""}`}}
+const roundPk=v=>v<1?0:(v-Math.floor(v)>=.5?Math.ceil(v):Math.floor(v));
+
+/* ---------- 계산 ---------- */
+let R=null;
+function compute(){
+ const s=S(),z=ZONES.find(q=>q.name===site.zone)||ZONES[3],busan=site.busan;
+ const A=s.area>0?s.area:area(site.poly);
+ let bcr=busan&&z.bb!=null?z.bb:z.nb,far=busan&&z.bf!=null?z.bf:z.nf;
+ if(busan&&z.name==="제2종일반주거지역"&&A>1000)far=200;
+ const E=edges();const ex=site.nb.filter(q=>EXEMPT[kind(q.jibun)]||(s.ditch&&kind(q.jibun)==="구"));
+ const xs=site.poly.map(p=>p[0]),ys=site.poly.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const g=Math.max(.05,Math.min(.5,Math.sqrt((x1-x0)*(y1-y0)/90000)));
+ const cells=[];
+ for(let x=x0+g/2;x<x1;x+=g){const li=vint(site.poly,x);if(!li.length)continue;const un=merge(li.concat(...ex.map(q=>vint(q.poly,x))));
+  for(const[a,b]of li)for(let y=Math.ceil((a-y0)/g-.5)*g+y0+g/2;y<b;y+=g){const top=(un.find(v=>y>=v[0]-1e-6&&y<=v[1]+1e-6)||[0,b])[1];
+   let ok=true;for(const e of E){if(segd(x,y,e.a,e.b)<(e.road?s.road:s.side)-1e-9){ok=false;break}}if(ok)cells.push([x,y,top-y])}}
+ const need=H=>z.sun?(H<=10?1.5:H/2):0;
+ const fl=[];let H=0;for(let i=0;i<s.hs.length;i++){H+=s.hs[i];const Hc=H+s.par,nd=need(Hc);const c=cells.filter(q=>q[2]>=nd);fl.push({i,h:s.hs[i],top:H,Hc,nd,cells:c,can:c.length*g*g})}
+ const BCR=A*bcr/100,FAR=A*far/100;
+ let n=0,res;
+ for(let it=0;it<12;it++){let tot=0;const rows=[];const pkA=s.pk==="piloti"?n*s.pkA:0;
+  for(const f of fl){if(f.can<=0)break;let plan=Math.min(f.can,BCR);let car=0;if(f.i===0&&s.pk==="piloti"){car=Math.min(plan,pkA);plan-=car}plan=Math.max(0,Math.min(plan,FAR-tot));if(f.i>0&&(plan<=.5||f.can<s.minA))break;tot+=plan;rows.push({...f,plan,car,cum:tot})}
+  const pk=parking(s.use,tot,busan,s.hh);const nn=roundPk(pk.raw);res={rows,tot,pk,n:nn};if(nn===n)break;n=nn}
+ const open=A-Math.min(BCR,fl[0]?fl[0].can:0);
+ R={s,z,A,bcr,far,BCR,FAR,E,g,fl,...res,open,busan};
+}
+
+/* ---------- 그리기 ---------- */
+const FC=["#b9d3ec","#93b9df","#6d9fd1","#4c85c0","#336ca8","#21558d","#153f6e","#0d2d52"];
+function drawPlan(){
+ const svg=$("plan"),W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!R)return;
+ const xs=site.poly.map(p=>p[0]),ys=site.poly.map(p=>p[1]);const pad=4,x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
+ const k=Math.min((W-30)/(x1-x0),(Hh-30)/(y1-y0)),ox=(W-(x1-x0)*k)/2,oy=(Hh-(y1-y0)*k)/2;
+ const X=x=>ox+(x-x0)*k,Y=y=>Hh-oy-(y-y0)*k,P=p=>p.map(q=>X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1)).join(" ");
+ let o=`<defs><clipPath id="cl"><rect x="${X(x0)}" y="${Y(y1)}" width="${(x1-x0)*k}" height="${(y1-y0)*k}"/></clipPath></defs><g clip-path="url(#cl)">`;
+ for(const q of site.nb){const r=kind(q.jibun)==="도";o+=`<polygon points="${P(q.poly)}" fill="${r?"var(--road)":"none"}" stroke="var(--line)" stroke-width="1"/>`}
+ o+=`</g><polygon points="${P(site.poly)}" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>`;
+ const g=R.g,gs=g*k+.6;
+ R.rows.forEach((f,i)=>{let d="";let run=null;const flush=()=>{if(run)d+=`M${(X(run[0])-gs/2).toFixed(1)} ${(Y(run[2])-gs/2).toFixed(1)}h${gs.toFixed(2)}V${(Y(run[1])+gs/2).toFixed(1)}h-${gs.toFixed(2)}z`};for(const c of f.cells){if(run&&Math.abs(c[0]-run[0])<1e-6&&Math.abs(c[1]-run[2]-g)<g*.5)run[2]=c[1];else{flush();run=[c[0],c[1],c[1]]}}flush();o+=`<path d="${d}" fill="${FC[Math.min(i,FC.length-1)]}" opacity="${i?0.85:0.55}"/>`});
+ for(const e of R.E){if(!e.jibun)continue;const mx=(e.a[0]+e.b[0])/2,my=(e.a[1]+e.b[1])/2;const cx=site.poly.reduce((s,p)=>s+p[0],0)/site.poly.length,cy=site.poly.reduce((s,p)=>s+p[1],0)/site.poly.length;const dx=mx-cx,dy=my-cy,L=Math.hypot(dx,dy)||1;
+  o+=`<text x="${X(mx+dx/L*2.2)}" y="${Y(my+dy/L*2.2)}" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="${e.road?"var(--red)":"var(--mute)"}">${esc(e.jibun)}</text>`}
+ o+=`<g transform="translate(${W-28},34)"><path d="M0 -20 L7 4 L0 -2 L-7 4 Z" fill="var(--ink)"/><text y="20" font-size="13" text-anchor="middle" fill="var(--ink)">N</text></g>`;
+ const sb=5;o+=`<g transform="translate(14,${Hh-14})"><line x1="0" x2="${sb*k}" stroke="var(--ink)" stroke-width="2"/><text x="${sb*k+6}" y="4" font-size="12" fill="var(--mute)">5m</text></g>`;
+ svg.innerHTML=o;
+ $("legend").innerHTML=R.rows.map((f,i)=>`<span><i style="background:${FC[Math.min(i,FC.length-1)]}"></i>${f.i+1}층 (높이 ${f1(f.top)}m)</span>`).join("")+`<span><i style="background:var(--road)"></i>도로</span>`;
+}
+function drawSect(){
+ const svg=$("sect"),W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!R)return;
+ const sy=site.poly.map(p=>p[1]),D=Math.min(Math.max(...R.fl[0].cells.map(c=>c[2]),5),Math.max(...sy)-Math.min(...sy)+2),Ht=Math.max(R.rows.length?R.rows[R.rows.length-1].top:10,12)+3;
+ const ml=36,mb=26,kx=(W-ml-14)/D,k=(Hh-mb-24)/Ht,X=d=>ml+d*kx,Y=h=>Hh-mb-h*k;
+ let o=`<line x1="${X(0)}" x2="${X(D)}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)"/>`;
+ R.rows.forEach((f,i)=>{const b=f.top-f.h;o+=`<rect x="${X(Math.max(f.nd,R.s.side))}" y="${Y(f.top)}" width="${Math.max(0,X(D)-X(Math.max(f.nd,R.s.side)))}" height="${f.h*k}" fill="${FC[Math.min(i,FC.length-1)]}" stroke="var(--paper)"/>`;if(f.h*k>13)o+=`<text x="${X(D)-6}" y="${Y(b+f.h/2)}" font-size="12" text-anchor="end" dominant-baseline="middle" fill="${i>2?"#fff":"#17181a"}">${f.i+1}F</text>`});
+ if(R.z.sun){const pts=[[1.5,0],[1.5,10],[5,10],[Math.min(D,Ht/2),Math.min(D,Ht/2)*2]];o+=`<polyline points="${pts.map(p=>X(p[0])+","+Y(p[1])).join(" ")}" fill="none" stroke="var(--red)" stroke-width="2"/><text x="${ml}" y="14" font-size="12" fill="var(--red)">— 정북일조 한계선 (가로·세로 축척 다름)</text>`}
+ for(let h=0;h<=Ht;h+=5)o+=`<text x="${ml-6}" y="${Y(h)}" font-size="11" text-anchor="end" dominant-baseline="middle" fill="var(--mute)">${h}m</text>`;
+ o+=`<text x="${X(0)}" y="${Hh-6}" font-size="11" fill="var(--mute)">← 북측 경계</text><text x="${X(D)}" y="${Hh-6}" font-size="11" text-anchor="end" fill="var(--mute)">남측 →</text>`;
+ svg.innerHTML=o;
+}
+const roP=new ResizeObserver(()=>drawPlan());roP.observe($("planFig"));
+const roS=new ResizeObserver(()=>drawSect());roS.observe($("secFig"));
+
+/* ---------- 표 ---------- */
+function render(){
+ compute();const r=R,u=r.s.use;
+ $("kGfa").textContent=f1(r.tot)+"㎡";$("kGfaS").textContent=`용적률 산정 연면적 · ${f1(r.tot/r.A*100)}% 사용 (한도 ${r.far}%)`;
+ $("kFl").textContent=r.rows.length+"층";$("kFlS").textContent=`지상 ${r.rows.length}층 · 최고높이 약 ${f1(r.rows.length?r.rows[r.rows.length-1].top:0)}m`;
+ $("kPk").textContent=r.n+"대";$("kPkS").textContent=`${u.name} · ${r.pk.rule}`;
+ $("kBc").textContent=`${r.bcr}% / ${r.far}%`;$("kBcS").textContent=`건폐율 / 용적률 (${r.busan&&r.z.bb!=null?"부산시 조례":"국토계획법 시행령 상한"})`;
+ $("sampleNote").textContent=site.sample?"예시 대지: 신평동 238 형상은 토지이음 1/500 확인도면에서 읽은 개략치이며, 이웃 지번 경계는 그림용 근사입니다.":"";
+ $("tLand").innerHTML=`<tr><th>항목</th><th>내용</th></tr>`+[["소재지",site.addr],["PNU",site.pnu||"–"],["지번·지목",site.jibun||"–"],["용도지역",site.zone],["대지면적",`${f1(r.A)}㎡${r.s.area>0?" (직접 입력)":" (도형 면적)"}`],["접한 경계",r.E.map(e=>`${e.jibun||"미확인"} ${f1(e.len)}m`).join(", ")]].map(a=>`<tr><td>${a[0]}</td><td>${esc(a[1])}</td></tr>`).join("");
+ const pr=r.pk;$("tPark").innerHTML=`<tr><th>용도</th><th>기준</th><th class="n">산정</th><th class="n">대수</th></tr><tr><td>${esc(u.name)}</td><td>${esc(pr.rule)}</td><td class="n">${u.unit?r.s.hh+"세대":f1(r.tot)+"㎡ → "+(Math.round(pr.raw*100)/100)}</td><td class="n"><b>${r.n}대</b></td></tr>`;
+ $("parkNote").textContent=(r.s.pk==="piloti"?`1층 필로티 주차 ${r.n}대 × ${r.s.pkA}㎡ = ${f1(r.n*r.s.pkA)}㎡를 1층 면적에서 뺐습니다(용적률 산정 제외, 건폐율에는 포함). `:r.s.pk==="outdoor"?`옥외 주차 소요 ${f1(r.n*r.s.pkA)}㎡ / 남는 공지 약 ${f1(r.open)}㎡ — ${r.n*r.s.pkA<=r.open?"면적상 가능":"부족, 배치 재검토"}. `:"")+"소수점 0.5 이상은 1대로 올리고, 1대 미만이면 0대로 봅니다(주차장법 시행령 별표1 비고).";
+ $("tFloor").innerHTML=`<tr><th>층</th><th class="n">층고</th><th class="n">높이</th><th class="n">북측 이격</th><th class="n">일조상 가능</th><th class="n">주차 공제</th><th class="n">계획 면적</th><th class="n">누계</th></tr>`+r.rows.map(f=>`<tr><td>${f.i+1}F</td><td class="n">${f1(f.h)}m</td><td class="n">${f1(f.Hc)}m</td><td class="n">${r.z.sun?f1(f.nd)+"m":"–"}</td><td class="n">${f1(f.can)}㎡</td><td class="n">${f.car?f1(f.car)+"㎡":"–"}</td><td class="n"><b>${f1(f.plan)}㎡</b></td><td class="n">${f1(f.cum)}㎡</td></tr>`).join("")+`<tr><td><b>계</b></td><td></td><td></td><td></td><td></td><td></td><td class="n"><b>${f1(r.tot)}㎡</b></td><td class="n">${f1(r.tot/r.A*100)}%</td></tr>`;
+ const stop=r.rows.length<r.fl.length?(r.tot>=r.FAR-1?"용적률 한도에 닿아 여기서 멈춥니다.":"다음 층은 일조 또는 이격 때문에 남는 면적이 거의 없습니다."):"설정한 최대 층수까지 계산했습니다.";
+ $("floorNote").textContent=`각 층 계획 면적은 건폐율 한도 ${f1(r.BCR)}㎡와 일조·이격으로 남는 면적 중 작은 값입니다. ${stop} 높이는 지표면 기준이며 대지와 인접지의 지반이 같다고 봅니다. 계산 격자 약 ${Math.round(r.g*100)}cm만큼의 오차가 있습니다.`;
+ const zN=encodeURIComponent,law=(t,p)=>`<a href="${LAW}${p}">${t}</a>`;
+ const rows=[
+  ["건폐율",law("국토계획법 제77조","법령/국토의계획및이용에관한법률/제77조")+", "+law("시행령 제84조","법령/국토의계획및이용에관한법률시행령/제84조")+(r.busan?", "+law("부산시 도시계획 조례 제49조","자치법규/부산광역시도시계획조례"):""),`법정 상한 ${r.z.nb}%${r.busan&&r.z.bb!=null?` → 조례 ${r.z.bb}%`:""}`,`${f1(r.BCR)}㎡`],
+  ["용적률",law("국토계획법 제78조","법령/국토의계획및이용에관한법률/제78조")+", "+law("시행령 제85조","법령/국토의계획및이용에관한법률시행령/제85조")+(r.busan?", 부산시 조례 제50조":""),`법정 상한 ${r.z.nf}%${r.busan&&r.z.bf!=null?` → 조례 ${r.far}%`:""}`,`${f1(r.FAR)}㎡`],
+  ["건축 가능 용도",law("시행령 제71조","법령/국토의계획및이용에관한법률시행령/제71조")+` 별표 ${r.z.annex}`+(r.busan?", 부산시 조례 제30조":""),`${r.z.name}에서 ${u.name} 허용 여부와 규모 제한을 별표로 확인`,"확인 필요"],
+  ["정북일조",law("건축법 제61조","법령/건축법/제61조")+", "+law("시행령 제86조","법령/건축법시행령/제86조"),r.z.sun?"높이 10m 이하 1.5m 이상, 10m 초과 부분은 높이의 1/2 이상 정북 인접대지경계선에서 이격. 도로·하천 등 건너편은 반대편 경계 기준":"전용·일반주거지역이 아니어서 적용 안 함",r.z.sun?"층별 표 반영":"–"],
+  ["대지 안의 공지",law("건축법 제58조","법령/건축법/제58조")+" 및 지자체 건축조례",`인접대지 ${r.s.side}m, 도로 ${r.s.road}m로 가정 — 용도·규모별 조례 기준 확인`,"설정값"],
+  ["부설주차장",law("주차장법 제19조","법령/주차장법/제19조")+", "+law("시행령 별표1","법령/주차장법시행령/제6조")+(r.busan?", "+law("부산시 주차장 조례 제14조 별표7","자치법규/부산광역시주차장설치및관리조례"):""),r.pk.rule,`${r.n}대`],
+  ["그 밖의 지역·지구","토지이용계획확인원",`지구단위계획, 교육환경보호구역, 가로구역별 최고높이 등은 자동 반영하지 않습니다. 토지이음에서 함께 확인하세요.`,`<a href="https://www.eum.go.kr/web/am/amMain.jsp">토지이음</a>`]];
+ $("tLaw").innerHTML=`<tr><th>항목</th><th>근거</th><th>기준</th><th>적용</th></tr>`+rows.map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td><td>${a[3]}</td></tr>`).join("");
+ drawPlan();drawSect();
+}
+
+/* ---------- 브이월드 자동조회 ---------- */
+function jsonp(url,p){return new Promise((ok,no)=>{const cb="vw"+Date.now()+Math.floor(Math.random()*1e5);p.callback=cb;const s=document.createElement("script");
+ const done=()=>{clearTimeout(t);delete window[cb];s.remove()};const t=setTimeout(()=>{done();no(new Error("응답 없음"))},12000);
+ window[cb]=d=>{done();ok(d)};s.onerror=()=>{done();no(new Error("요청이 차단되었습니다"))};s.src=url+"?"+new URLSearchParams(p);document.head.appendChild(s)})}
+function ring(geom){if(!geom)return null;const c=geom.type==="MultiPolygon"?geom.coordinates[0][0]:geom.coordinates[0];const r=c.map(q=>[+q[0],+q[1]]);if(r.length>2&&r[0][0]===r[r.length-1][0]&&r[0][1]===r[r.length-1][1])r.pop();return r}
+async function lookup(addr){
+ const key=store.get("vwKey"),dom=store.get("vwDom")||location.origin;
+ if(!key)throw new Error("브이월드 인증키가 없습니다. 아래 ‘브이월드 인증키’에 넣어 주세요.");
+ const base={key,domain:dom,format:"json",errorformat:"json"};
+ const gc=await jsonp("https://api.vworld.kr/req/address",{...base,service:"address",request:"getcoord",version:"2.0",crs:"EPSG:5186",type:"parcel",refine:"true",simple:"false",address:addr});
+ const pt=gc?.response?.result?.point;if(!pt)throw new Error("주소를 찾지 못했습니다: "+(gc?.response?.error?.text||gc?.response?.status||""));
+ const x=+pt.x,y=+pt.y;
+ const feat=async(data,geomfilter,size)=>{const d=await jsonp("https://api.vworld.kr/req/data",{...base,service:"data",request:"GetFeature",version:"2.0",data,geomfilter,crs:"EPSG:5186",geometry:"true",attribute:"true",size:String(size||10),page:"1"});
+  if(d?.response?.status==="NOT_FOUND")return[];if(d?.response?.status!=="OK")throw new Error(data+": "+(d?.response?.error?.text||d?.response?.status));return d.response.result.featureCollection.features||[]};
+ const lot=(await feat("LP_PA_CBND_BUBUN",`POINT(${x} ${y})`,1))[0];if(!lot)throw new Error("필지 경계를 찾지 못했습니다.");
+ const poly=ring(lot.geometry);const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);
+ const nb=await feat("LP_PA_CBND_BUBUN",`BOX(${Math.min(...xs)-25},${Math.min(...ys)-25},${Math.max(...xs)+25},${Math.max(...ys)+25})`,100);
+ let zone="";for(const L of["LT_C_UQ111","LT_C_UQ112","LT_C_UQ113","LT_C_UQ114"]){try{const z=await feat(L,`POINT(${x} ${y})`,5);const nm=z.map(f=>f.properties.uname||f.properties.prpos_area_dstrc_nm||"").find(Boolean);if(nm){zone=nm;break}}catch(e){}}
+ const zn=ZONES.find(q=>zone.replace(/\s/g,"").includes(q.name))?.name;
+ const ox=Math.min(...xs),oy=Math.min(...ys),sh=p=>p.map(q=>[q[0]-ox,q[1]-oy]);
+ const pnu=lot.properties.pnu||"";
+ return{addr:lot.properties.addr||addr,pnu,jibun:lot.properties.jibun||"",zone:zn||ZONES[3].name,zoneRaw:zone,busan:pnu.startsWith("26")||/부산/.test(addr),poly:sh(poly),
+  nb:nb.filter(f=>f.properties.pnu!==pnu).map(f=>({jibun:f.properties.jibun||"",poly:sh(ring(f.geometry))}))};
+}
+const say=(t,err)=>{$("msg").textContent=t;$("msg").className=err?"err":"mute"};
+$("qform").addEventListener("submit",async ev=>{ev.preventDefault();const a=$("addr").value.trim();if(!a){render();return}
+ say("브이월드에서 필지와 용도지역을 불러오는 중…");$("go").disabled=true;
+ try{const r=await lookup(a);site={...r,sample:false};say(`불러왔습니다. 용도지역: ${r.zoneRaw||"확인 못함 — 기본값 적용, 수동 입력에서 바꾸세요"}`);render()}
+ catch(e){const off=!/github\.io$/.test(location.hostname);say(e.message+(off?" — 이 화면에서는 외부 조회가 막혀 있습니다. 자동조회는 "+HOME+" 에서 쓰세요.":" — 자동조회가 안 되면 아래 ‘수동 입력’을 쓰세요."),true);render()}
+ finally{$("go").disabled=false}});
+
+/* ---------- 수동 입력 ---------- */
+$("mGo").addEventListener("click",()=>{
+ const n=id=>parseFloat($(id).value)||0;let poly,nb=[];
+ const lines=$("mXY").value.split(/\n/).map(l=>l.trim()).filter(Boolean);
+ if(lines.length>=3){const pts=lines.map(l=>{const m=l.match(/(-?[\d.]+)\s*[, ]\s*(-?[\d.]+)/);return m?{p:[+m[1],+m[2]],road:/도\s*$/.test(l)}:null}).filter(Boolean);poly=pts.map(q=>q.p);
+  pts.forEach((q,i)=>{if(!q.road)return;const a=q.p,b=pts[(i+1)%pts.length].p,L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;let nx=(b[1]-a[1])/L,ny=-(b[0]-a[0])/L;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(pip(poly,mx+nx*.3,my+ny*.3)){nx=-nx;ny=-ny}const w=n("mRw")||8;nb.push({jibun:"도로 도",poly:[a,b,[b[0]+nx*w,b[1]+ny*w],[a[0]+nx*w,a[1]+ny*w]]})})}
+ else{const W=n("mW")||20,D=n("mD")||14,w=n("mRw")||8,dir=$("mDir").value,t=n("mRot")*Math.PI/180;
+  let p=[[0,0],[W,0],[W,D],[0,D]],road=[[0,0],[W,0],[W,-w],[0,-w]];
+  const turn={S:0,N:Math.PI,E:Math.PI/2,W:-Math.PI/2}[dir]+t;const rot=q=>[q[0]*Math.cos(turn)-q[1]*Math.sin(turn),q[0]*Math.sin(turn)+q[1]*Math.cos(turn)];
+  p=p.map(rot);road=road.map(rot);const mx=Math.min(...p.map(q=>q[0]),...road.map(q=>q[0])),my=Math.min(...p.map(q=>q[1]),...road.map(q=>q[1]));
+  poly=p.map(q=>[q[0]-mx,q[1]-my]);nb=[{jibun:"도로 도",poly:road.map(q=>[q[0]-mx,q[1]-my])}]}
+ site={addr:$("addr").value.trim()||"수동 입력 대지",pnu:"",jibun:"",zone:$("mZone").value,busan:$("mReg").value==="busan",poly,nb,sample:false};
+ say("수동 입력으로 검토했습니다.");render()});
+
+/* ---------- 저장·이벤트 ---------- */
+$("kKey").value=store.get("vwKey")||"";$("kDom").value=store.get("vwDom")||"";
+$("kSave").addEventListener("click",()=>{store.set("vwKey",$("kKey").value.trim());store.set("vwDom",$("kDom").value.trim());say("인증키를 이 브라우저에 저장했습니다.")});
+const SET=["sF1","sTy","sMax","sMin","sList","sPar","sSide","sRoad","sPk","sPkA","sHh","sArea","sDitch","use"];
+for(const id of SET){const v=store.get("set_"+id);if(v!=null){if($(id).type==="checkbox")$(id).checked=v==="1";else $(id).value=v}
+ $(id).addEventListener("input",()=>{store.set("set_"+id,$(id).type==="checkbox"?($(id).checked?"1":"0"):$(id).value);render()})}
+render();
+}
+</script>
+</body>
+</html>

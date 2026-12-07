@@ -5,6 +5,7 @@
   license: True(건축사 참가 가능) / False(건축사 아닌 면허만) / None(찾지 못함)
   region : '전국' / '부산' 같은 지역명 / 'other:경남' (다른 지역 제한) / None(찾지 못함)
 """
+import datetime
 import io
 import os
 import re
@@ -240,36 +241,69 @@ def check_documents(links, home="부산", log=print):
 # ---------------------------------------------------------------- 설계공모 일정
 SCHEDULE_KEYS = {
     "참가등록": r"참가\s*(?:등록|신청)",
-    "질의": r"질의\s*(?:접수|응답)?",
-    "작품제출": r"(?:작품|설계\s*도서|공모안)\s*(?:제출|접수)",
-    "발표": r"(?:당선작|결과)\s*발표",
+    "질의": r"질의\s*(?:접수|응답|회신)?",
+    "작품제출": r"(?:작품|설계\s*도서|공모안|설계안)\s*(?:제출|접수)",
+    "발표": r"(?:당선작|심사\s*결과|결과)\s*(?:발표|공고|통보)",
 }
-_DATE = r"(20\d{2})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})"
+_FULL = re.compile(r"(?:(20\d{2})|'(\d{2}))\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})")
+_SHORT = re.compile(r"(?<![\d.])(\d{1,2})\s*[.\-/월]\s*(\d{1,2})(?!\d)")
 
 
-def extract_schedule(text, year_hint=None):
-    """공모 공고문에서 참가등록·작품제출 등 날짜(마지막 날짜)를 뽑는다. {'참가등록': '2026-12-20', ...}"""
+def _valid(y, m, d):
+    try:
+        return datetime.date(int(y), int(m), int(d))
+    except ValueError:
+        return None
+
+
+def _dates_in(seg, year_hint):
+    """구간 안의 날짜들(순서대로). '2026.12.2.~12.9.' 의 끝 날짜처럼 연도 없는 날짜는 앞 날짜의 연도를 이어받음."""
+    out, year, pos = [], year_hint, 0
+    while pos < len(seg):
+        mf = _FULL.search(seg, pos)
+        ms = _SHORT.search(seg, pos)
+        m = min([x for x in (mf, ms) if x], key=lambda x: x.start(), default=None)
+        if not m:
+            break
+        if m is mf:
+            y = int(mf.group(1) or 2000 + int(mf.group(2)))
+            dt = _valid(y, mf.group(3), mf.group(4))
+            if dt:
+                year = y
+        else:
+            # 짧은 날짜는 '~' 뒤(기간의 끝)이거나 앞에 연도가 이미 나온 경우만 인정
+            before = seg[max(0, m.start() - 4):m.start()]
+            dt = _valid(year, m.group(1), m.group(2)) if (year and ("~" in before or out)) else None
+        if dt:
+            out.append(dt)
+        pos = m.end()
+    return out
+
+
+def extract_schedule(text, year_hint=None, after=""):
+    """공고문에서 일정(기간이면 끝 날짜)을 뽑는다. 공고일 이전·1년 넘게 뒤 날짜는 버림."""
     flat = re.sub(r"\s+", " ", text)
+    lo = None
+    if after:
+        try:
+            lo = datetime.date.fromisoformat(after[:10]) - datetime.timedelta(days=1)
+        except ValueError:
+            lo = None
     starts = sorted(m.start() for pat in SCHEDULE_KEYS.values() for m in re.finditer(pat, flat))
     out = {}
     for key, pat in SCHEDULE_KEYS.items():
         for m in re.finditer(pat, flat):
             nxt = next((x for x in starts if x >= m.end()), len(flat))
-            seg = flat[m.end():min(nxt, m.end() + 90)]
-            dates = re.findall(_DATE, seg)
-            if not dates and year_hint:
-                dates = [(str(year_hint), a, b) for a, b in re.findall(r"(\d{1,2})\s*[.\-/월]\s*(\d{1,2})\s*일?", seg)[:2]]
-            if dates:
-                y, mo, d = dates[-1]
-                try:
-                    out[key] = f"{int(y):04d}-{int(mo):02d}-{int(d):02d}"
-                    break
-                except ValueError:
-                    continue
+            seg = flat[m.end():min(nxt, m.end() + 80)]
+            ds = [d for d in _dates_in(seg, year_hint)
+                  if (not lo or lo <= d <= lo + datetime.timedelta(days=400))]
+            if ds:
+                out[key] = ds[-1].isoformat()
+                break
     return out
 
 
-def schedule_from_documents(links, year_hint=None, log=print):
+def schedule_from_documents(links, year_hint=None, log=print, after=""):
     for name, url in links:
         try:
             data, fname = download(url)
@@ -277,7 +311,7 @@ def schedule_from_documents(links, year_hint=None, log=print):
         except Exception as e:
             log(f"    공모 일정 읽기 실패 {name}: {str(e)[:60]}")
             continue
-        sch = extract_schedule(text, year_hint)
+        sch = extract_schedule(text, year_hint, after)
         if sch:
             return sch
     return {}

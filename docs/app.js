@@ -30,6 +30,15 @@
   const won = (n) => (n ? Number(n).toLocaleString('ko-KR') + '원' : '-');
   const fmt = (d) => d ? `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '-';
   const md = (d) => d ? `${d.getMonth() + 1}/${d.getDate()}` : '-';
+  const hm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  // 마감 표시: 시각까지 따짐 (오늘 16:00 마감이면 16:00 지나면 '마감')
+  const dlabel = (d) => {
+    if (!d) return { t: '-', c: '' };
+    if (d < new Date()) return { t: '마감', c: 'past' };
+    const n = dday(d);
+    return { t: n === 0 ? '오늘' : `D-${n}`, c: n <= 2 ? 'urgent' : n <= 5 ? 'soon' : '' };
+  };
+  const dateCell = (d) => { const l = dlabel(d); return d ? `<span class="dday ${l.c}">${l.t}</span> ${md(d)} ${hm(d)}` : '<span class="miss">정보 없음</span>'; };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function toast(msg) {
@@ -44,20 +53,25 @@
   }
 
   function enrich(x) {
+    const now = new Date();
     x._close = parse(x.close); x._posted = parse(x.posted); x._open = parse(x.open);
-    x._d = dday(x._close);
-    x._closed = x.cancelled || (x._close ? x._close < new Date() : false);
+    x._qual = parse(x.qualClose);
+    x._compe = x.award ? x.award.startsWith('설계공모') : !!x.compe;
+    const s = (x._compe && x.schedule) || {};
+    x._reg = x._compe ? parse(x.rgstClose) : null;          // 나라장터 공식 참가등록마감
+    x._regDoc = x._compe && !x._reg ? parse(s['참가등록']) : null;  // 공고문에서 읽은 추정값
+    x._sub = parse(s['작품제출']);
+    // 핵심 마감(정렬·D-day·알림 기준)
+    const cands = x._compe ? [x._reg || x._regDoc || x._open] : [x._qual, x._close];
+    const future = cands.filter((d) => d && d >= now).sort((a, b) => a - b);
+    x._deadline = future[0] || cands.filter(Boolean).sort((a, b) => b - a)[0] || null;
+    x._d = dday(x._deadline);
+    const end = x._compe ? (x._reg || x._regDoc || x._open) : (x._close || x._open);
+    x._closed = !!x.cancelled || (end ? end < now : false);
     x._new = x.firstSeen === state.runDate;
     x._local = x.region && x.region !== '전국';
     x._amount = x.price || x.budget || 0;
-    x._compe = x.compe || /공모/.test(x.title || '');
-    const s = x.schedule || {};
-    x._regOfficial = !!parse(x.rgstClose);
-    x._reg = parse(x.rgstClose) || parse(s['참가등록']); x._sub = parse(s['작품제출']);
-    // 설계공모에서 '다음 마감' = 아직 안 지난 일정 중 가장 빠른 것
-    const next = [[x._reg, '참가등록'], [x._sub, '작품제출'], [x._close, '입찰마감']]
-      .filter(([d]) => d && dday(d) >= 0).sort((a, b) => a[0] - b[0])[0];
-    x._next = next ? next[0] : null; x._nextLabel = next ? next[1] : '';
+    x._next = x._closed ? null : x._deadline; x._nextLabel = '';
     return x;
   }
 
@@ -69,7 +83,7 @@
   }
   function isOpen(x) {
     if (APP.mode === 'result') return true;
-    if (APP.mode === 'compe') return !x.cancelled && !!x._next;
+    if (APP.mode === 'compe') return !x._closed;
     return !x._closed;
   }
   function visible() {
@@ -86,7 +100,7 @@
     });
     const far = 1e15, t = (d) => d?.getTime() ?? far;
     const sorters = {
-      close: (a, b) => (!isOpen(a) - !isOpen(b)) || (APP.mode === 'compe' ? t(a._next) - t(b._next) : t(a._close) - t(b._close)),
+      close: (a, b) => (!isOpen(a) - !isOpen(b)) || t(a._deadline) - t(b._deadline),
       posted: (a, b) => (b._posted?.getTime() ?? 0) - (a._posted?.getTime() ?? 0),
       price: (a, b) => b._amount - a._amount,
       open: (a, b) => ((b._open || b._close)?.getTime() ?? 0) - ((a._open || a._close)?.getTime() ?? 0),
@@ -99,10 +113,9 @@
     const all = base(), open = all.filter(isOpen);
     let cells;
     if (APP.mode === 'compe') {
-      const reg = open.filter((x) => x._reg && dday(x._reg) >= 0 && dday(x._reg) <= 3).length;
-      const sub = open.filter((x) => x._sub && dday(x._sub) >= 0 && dday(x._sub) <= 7).length;
+      const reg = open.filter((x) => x._d !== null && x._d <= 3).length;
       cells = [['star', state.items.filter((x) => x._compe && state.stars.has(x.no)).length, '★ 관심 공모', 'hot'],
-        ['all', open.length, '진행 중 공모', ''], ['soon', reg + sub, '등록·제출 임박', 'warn']];
+        ['all', open.length, '진행 중 공모', ''], ['soon', reg, '참가등록 마감 3일 이내', 'warn']];
     } else if (APP.mode === 'result') {
       const ours = all.filter((x) => x.bid?.amount && x.result?.plnprc);
       const ok = ours.filter((x) => x.result.verdict === '추천가가 낙찰가보다 낮고 하한 이상').length;
@@ -133,6 +146,7 @@
       x._new && APP.mode !== 'result' ? '<span class="tag new">NEW</span>' : '',
       ...(x.cats || []).map((c) => `<span class="tag cat">${esc(c)}</span>`),
       x._compe ? '<span class="tag cat">공모</span>' : '',
+      x.cancelled ? '<span class="tag warn">취소</span>' : '',
       x._local ? `<span class="tag local">${esc(x.region)} 제한</span>` : '<span class="tag">전국</span>',
       x.changed || (x.ord && x.ord !== '000') ? '<span class="tag warn">정정</span>' : '',
       ...(x.flags || []).map((f) => `<span class="tag warn">${esc(f)}</span>`),
@@ -158,21 +172,29 @@
     return (c || ev || lic) ? `<div class="checks">${c}${lic}${ev}</div>` : '';
   }
   function scheduleBlock(x) {
-    if (APP.mode !== 'compe') return '';
     const s = x.schedule || {};
-    // [이름, 날짜, 출처] — 나라장터 값이 공식, 공고문 값은 글에서 읽어낸 추정
-    const rows = [
-      ['참가등록 마감', x._reg, x._regOfficial ? '나라장터' : '공고문'],
-      ['작품제출', x._sub, '공고문'],
-      ['개찰', x._open, '나라장터'],
-      ['질의', parse(s['질의']), '공고문'],
-      ['당선 발표', parse(s['발표']), '공고문'],
-    ].filter(([, d]) => d);
-    const body = rows.map(([k, d, src]) => { const n = dday(d); const t = d.getHours() || d.getMinutes() ? ` ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '';
-      return `<div><dt>${k}${src === '공고문' ? ' <span class="src">공고문</span>' : ''}</dt><dd><span class="dday ${dcls(n)}">${dtxt(n)}</span> ${md(d)}${t}</dd></div>`; }).join('');
-    const doc = rows.some((r) => r[2] === '공고문') ? '<p class="note">‘공고문’ 표시 날짜는 첨부 공고문에서 자동으로 읽은 값이라 틀릴 수 있습니다. 원문에서 꼭 확인하세요.</p>' : '';
-    return `<dl class="meta sched">${body}</dl>${doc}`;
+    let reg;
+    if (x._reg) reg = `<div class="key"><dt>참가등록 마감 <span class="ok-src">나라장터</span></dt><dd>${dateCell(x._reg)}</dd></div>`;
+    else if (x._regDoc) reg = `<div class="key"><dt>참가등록 마감 <span class="src">공고문 추정</span></dt><dd>${dateCell(x._regDoc)}</dd></div>`;
+    else reg = `<div class="key"><dt>참가등록 마감</dt><dd><span class="miss">원문 확인 필요</span></dd></div>`;
+    const extra = [['작품제출', x._sub, '공고문'], ['개찰', x._open, '나라장터'], ['질의', parse(s['질의']), '공고문'], ['당선 발표', parse(s['발표']), '공고문']]
+      .filter(([, d]) => d)
+      .map(([k, d, src]) => `<div><dt>${k}${src === '공고문' ? ' <span class="src">공고문</span>' : ''}</dt><dd>${dateCell(d)}</dd></div>`).join('');
+    const warn = !x._reg
+      ? '<p class="warnline">⚠ 나라장터에 참가등록 마감일 정보가 없습니다. 반드시 공고 원문(설계공모 기본정보)에서 확인하세요.</p>'
+      : (extra.includes('class="src"') ? '<p class="note">‘공고문’ 표시 날짜는 첨부 공고문에서 자동으로 읽은 값이라 틀릴 수 있습니다.</p>' : '');
+    return `<dl class="meta sched">${reg}${extra}</dl>${warn}`;
   }
+
+  function deadlineBlock(x) {
+    // 일반 입찰: 참가자격등록 마감 + 입찰서 마감 (둘 다 나라장터 원본)
+    return `<dl class="meta dl2">
+      <div class="key"><dt>참가자격 등록마감</dt><dd>${dateCell(x._qual)}</dd></div>
+      <div class="key"><dt>입찰서 제출마감</dt><dd>${dateCell(x._close)}</dd></div>
+      <div><dt>${x.price ? '추정가격' : '배정예산'}</dt><dd>${money(x._amount)}</dd></div>
+      <div><dt>계약방법</dt><dd>${esc(x.method || '-')}</dd></div></dl>`;
+  }
+
   function resultBlock(x) {
     const r = x.result; if (!r) return '';
     const mine = x.bid?.amount;
@@ -197,18 +219,19 @@
     const org = [x.org, x.demand && x.demand !== x.org ? x.demand : ''].filter(Boolean).join(' · ');
     const url = x.url || 'https://www.g2b.go.kr/';
     const starred = state.stars.has(x.no);
-    const meta = APP.mode === 'compe' ? scheduleBlock(x) : `<dl class="meta">
-        <div><dt>${APP.mode === 'result' ? '개찰' : '마감'}</dt><dd>${APP.mode === 'result' ? fmt(x._open || x._close) : `<span class="dday ${dc}">${dt}</span> ${fmt(x._close)}`}</dd></div>
+    const meta = APP.mode === 'result' ? `<dl class="meta">
+        <div><dt>개찰</dt><dd>${fmt(x._open || x._close)}</dd></div>
         <div><dt>${x.price ? '추정가격' : '배정예산'}</dt><dd>${money(x._amount)}</dd></div>
-        <div><dt>계약방법</dt><dd>${esc(x.method || '-')}</dd></div></dl>`;
-    const dim = APP.mode === 'bid' ? x._closed : APP.mode === 'compe' ? !isOpen(x) : false;
+        <div><dt>계약방법</dt><dd>${esc(x.method || '-')}</dd></div></dl>`
+      : x._compe ? scheduleBlock(x) : deadlineBlock(x);
+    const dim = APP.mode === 'result' ? false : x._closed;
     return `<article class="card ${dim ? 'closed' : ''} ${x.cancelled ? 'cancel' : ''}">
       <div class="tags">${tags(x)}</div>
       <h2 class="title">${esc(x.title)}</h2>
       <p class="org">${esc(org)}</p>
       ${meta}${bidBlock(x)}${APP.mode === 'result' ? resultBlock(x) : ''}${checkLine(x)}
       <div class="actions">
-        <a class="primary" href="${esc(url)}" target="_blank" rel="noopener">${APP.mode === 'bid' && !x._closed ? '원문·투찰 ↗' : '공고 원문 ↗'}</a>
+        <a class="primary" href="${esc(url)}" target="_blank" rel="noopener">${APP.mode === 'bid' && !x._closed && !x._compe ? '원문·투찰 ↗' : '공고 원문 ↗'}</a>
         <button class="copy" data-no="${esc(x.no)}">번호 복사</button>
         <button class="star ${starred ? 'on' : ''}" data-no="${esc(x.no)}">${starred ? '★ 관심' : '☆ 관심'}</button>
       </div></article>`;

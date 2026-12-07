@@ -4,7 +4,12 @@ on:
   schedule:
     # 매일 한국시간 오전 6시 37분 (GitHub 사정으로 10~30분 늦어질 수 있음)
     - cron: '37 21 * * *'
-  workflow_dispatch: {}   # Actions 화면에서 'Run workflow'로 지금 바로 실행
+  workflow_dispatch:      # Actions 화면에서 'Run workflow'로 지금 바로 실행
+    inputs:
+      notify:
+        description: '카카오톡·푸시 알림 보내기'
+        type: boolean
+        default: true
   push:
     branches: [main]      # 파일을 올리거나 고치면 앱 화면만 다시 배포
 
@@ -40,6 +45,7 @@ jobs:
           KAKAO_CLIENT_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
           TOKEN_PASSWORD: ${{ secrets.TOKEN_PASSWORD || secrets.KAKAO_CLIENT_SECRET }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NOTIFY: ${{ github.event_name != 'workflow_dispatch' || inputs.notify }}
         run: |
           OWNER=$(echo "${GITHUB_REPOSITORY%%/*}" | tr 'A-Z' 'a-z')
           NAME="${GITHUB_REPOSITORY#*/}"

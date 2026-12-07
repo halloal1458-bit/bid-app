@@ -307,6 +307,70 @@ def opening_result(sclient, rec):
     return res if (res["winner"] or res["amount"]) else None
 
 
+# ---------------------------------------------------------------- 날짜 (나라장터 원본만 사용)
+def is_compe_item(it):
+    """설계공모 여부: 나라장터 낙찰방법이 '설계공모-…' 인 공고만. ('설계공모 운영 위탁 용역' 같은 일반 용역 제외)"""
+    return g(it, "sucsfbidMthdNm").startswith("설계공모")
+
+
+def official_dates(it):
+    compe = is_compe_item(it)
+    d = {
+        "compe": compe,
+        "award": g(it, "sucsfbidMthdNm"),
+        "kind": g(it, "ntceKindNm"),
+        "begin": g(it, "bidBeginDt"),             # 입찰서 접수 시작
+        "close": g(it, "bidClseDt"),              # 입찰서 접수 마감
+        "qualClose": g(it, "bidQlfctRgstDt"),     # 입찰참가자격 등록 마감
+        "open": g(it, "opengDt"),                 # 개찰 (설계공모는 작품 개봉)
+    }
+    joint = g(it, "cmmnSpldmdAgrmntClseDt")
+    if compe:
+        d["rgstClose"] = joint                    # 설계공모: 나라장터 '참가등록마감일시'
+    else:
+        d["jointClose"] = joint                   # 일반 용역: 공동수급협정서 제출 마감
+    return d
+
+
+def refresh_official(client, by_no, now, today, skip, log=print):
+    """저장된 공고를 매일 나라장터 원본으로 다시 확인: 날짜 변경·정정·취소를 반영."""
+    n = 0
+    for rec in by_no.values():
+        if rec["no"] in skip or rec.get("cancelled"):
+            continue
+        last = max([d for d in (parse_dt(rec.get(k, "")) for k in ("close", "open", "rgstClose", "qualClose")) if d] or [now])
+        if last < now - timedelta(days=2):
+            continue  # 이미 끝난 공고
+        try:
+            rows, _ = client.call("getBidPblancListInfoServc", {"inqryDiv": "2", "bidNtceNo": rec["no"],
+                                                                "numOfRows": "20", "pageNo": "1"})
+        except ApiError as e:
+            log(f"  ! 원본 재확인 실패 {rec['no']}: {e}")
+            continue
+        rows = [r for r in rows if str(r.get("bidNtceNo", "")) == rec["no"]]
+        if not rows:
+            continue
+        row = max(rows, key=lambda r: str(r.get("bidNtceOrd", "")))
+        n += 1
+        before = {k: rec.get(k, "") for k in ("close", "qualClose", "rgstClose", "open", "ord")}
+        rec.update(official_dates(row))
+        if not rec["compe"]:
+            rec.pop("rgstClose", None)
+            rec.pop("schedule", None)
+        new_ord = str(row.get("bidNtceOrd", rec["ord"]))
+        if new_ord != rec["ord"]:
+            rec["ord"], rec["id"] = new_ord, f"{rec['no']}-{new_ord}"
+            rec["title"] = g(row, "bidNtceNm") or rec["title"]
+            rec["url"] = g(row, "bidNtceDtlUrl") or rec.get("url", "")
+        if "취소" in rec["kind"]:
+            rec["cancelled"] = True
+        after = {k: rec.get(k, "") for k in before}
+        if after != before:
+            rec["changed"] = today
+            log(f"  ~ 변경 반영 {rec['title'][:30]}: " + ", ".join(f"{k} {before[k] or '-'}→{after[k] or '-'}" for k in before if before[k] != after[k]))
+    log(f"원본 재확인: {n}건")
+
+
 # ---------------------------------------------------------------- 메인
 def build_record(it, cats, q, pinfo):
     no, ord_ = g(it, "bidNtceNo"), g(it, "bidNtceOrd") or "000"
@@ -321,12 +385,14 @@ def build_record(it, cats, q, pinfo):
         "price": int(to_num(g(it, "presmptPrce"))), "budget": int(to_num(g(it, "asignBdgtAmt"))),
         "method": g(it, "cntrctCnclsMthdNm"), "award": g(it, "sucsfbidMthdNm"),
         "url": g(it, "bidNtceDtlUrl", "bidNtceUrl"),
-        "rgstClose": g(it, "cmmnSpldmdAgrmntClseDt"),  # 설계공모: 나라장터 '참가등록마감일시'
+        **official_dates(it),
         **pinfo,
     }
 
 
-def run(now=None, client=None, sclient=None, notify=True, log=print):
+def run(now=None, client=None, sclient=None, notify=None, log=print):
+    if notify is None:
+        notify = os.environ.get("NOTIFY", "true").lower() != "false"
     now = now or datetime.now(KST)
     today = now.strftime("%Y-%m-%d")
     cfg = load_json(os.path.join(ROOT, "config.json"), {})
@@ -358,9 +424,6 @@ def run(now=None, client=None, sclient=None, notify=True, log=print):
             continue
         cand += 1
         if old and old["ord"] == ord_:
-            for fld, key_ in (("rgstClose", "cmmnSpldmdAgrmntClseDt"), ("open", "opengDt"), ("close", "bidClseDt")):
-                if g(it, key_):
-                    old[fld] = g(it, key_)
             continue
         if k in checked:
             continue
@@ -369,11 +432,11 @@ def run(now=None, client=None, sclient=None, notify=True, log=print):
             checked[k] = today
             continue
         rec = build_record(it, cats, q, price_info(client, no, it, ord_))
-        if "공모" in title:
-            rec["compe"] = True
+        if rec["compe"]:
             try:
                 rec["schedule"] = docs_check.schedule_from_documents(
-                    attachments(client, no, it, ord_)[:3], now.year, log)
+                    attachments(client, no, it, ord_)[:3], now.year, log, after=rec.get("posted", "")[:10])
+                rec["schedVer"] = 2
             except Exception as e:
                 log(f"  ! 공모 일정 추출 실패: {e}")
         if old:
@@ -386,17 +449,19 @@ def run(now=None, client=None, sclient=None, notify=True, log=print):
         by_no[no] = rec
         log(f"  + [{','.join(cats)}|{rec['region']}|{'/'.join(rec['checks']) or '확인필요'}] {title}")
 
-    # 설계공모: 나라장터 공식 참가등록마감일시를 아직 못 받은 공고는 공고번호로 한 번 조회
+    # 저장된 모든 진행 중 공고를 나라장터 원본으로 재확인 (마감일 변경·정정·취소)
+    refresh_official(client, by_no, now, today, {x["no"] for x in new_items}, log)
+
+    # 설계공모 일정(작품제출 등)은 공고문에서 다시 읽기 — 개선된 해석기로 한 번 더
     for rec in by_no.values():
-        if rec.get("compe") and "rgstClose" not in rec and not rec.get("cancelled"):
+        if rec.get("compe") and rec.get("schedVer") != 2 and not rec.get("cancelled"):
             try:
-                rows, _ = client.call("getBidPblancListInfoServc", {"inqryDiv": "2", "bidNtceNo": rec["no"],
-                                                                    "numOfRows": "10", "pageNo": "1"})
-                row = next((r for r in rows if str(r.get("bidNtceOrd", "")) == rec.get("ord", "000")), rows[0] if rows else {})
-                rec["rgstClose"] = g(row, "cmmnSpldmdAgrmntClseDt")
-                rec["open"] = g(row, "opengDt") or rec.get("open", "")
-            except ApiError as e:
-                log(f"  ! 공모 일정 조회 실패 {rec['no']}: {e}")
+                rec["schedule"] = docs_check.schedule_from_documents(
+                    attachments(client, rec["no"], {}, rec.get("ord", "000"))[:3],
+                    year_hint=now.year, log=log, after=rec.get("posted", "")[:10])
+                rec["schedVer"] = 2
+            except Exception as e:
+                log(f"  ! 공모 일정 재해석 실패: {e}")
 
     # 진행 중인데 기초금액이 아직 없는 공고는 다시 확인
     for rec in by_no.values():
@@ -459,6 +524,13 @@ def run(now=None, client=None, sclient=None, notify=True, log=print):
 
 
 # ---------------------------------------------------------------- 카카오톡
+def next_deadline(x, now):
+    """가장 가까운 '앞으로의' 공식 마감: 설계공모=참가등록마감, 일반=참가자격등록마감·입찰마감."""
+    keys = ("rgstClose",) if x.get("compe") else ("qualClose", "close")
+    ds = [d for d in (parse_dt(x.get(k, "")) for k in keys) if d and d >= now]
+    return min(ds) if ds else None
+
+
 def dday(close, now):
     d = parse_dt(close)
     if not d:
@@ -473,8 +545,8 @@ def won(n):
 
 def make_message(new_items, all_items, now):
     md = f"{now.month}/{now.day}"
-    open_items = [x for x in all_items if not x.get("cancelled") and dday(x.get("close", ""), now) not in ("", "마감")]
-    soon = [x for x in open_items if dday(x["close"], now) in ("D-day", "D-1", "D-2")]
+    open_items = [x for x in all_items if not x.get("cancelled") and next_deadline(x, now)]
+    soon = [x for x in open_items if (next_deadline(x, now).date() - now.date()).days <= 2]
     head = f"[{APP_NAME}] {md}"
     if not new_items:
         text = f"{head}\n새 공고 없음 · 진행 중 {len(open_items)}건"
@@ -489,7 +561,8 @@ def make_message(new_items, all_items, now):
     for x in new_items[:5]:
         tag = "전국" if x["region"] == "전국" else x["region"]
         t = x["title"] if len(x["title"]) <= 22 else x["title"][:21] + "…"
-        line = f"• [{tag}] {t} {dday(x['close'], now) or ''}"
+        nd = next_deadline(x, now)
+        line = f"• [{tag}] {t} {dday(nd.strftime('%Y-%m-%d %H:%M'), now) if nd else ''}"
         if len("\n".join(lines + [line])) > 180:
             break
         lines.append(line)
@@ -528,7 +601,10 @@ def notify_push(new_items, all_items, cfg, now, log=print):
         return "not-configured"
     if not new_items and not cfg.get("새공고_없을때도_알림", True):
         return "skip"
-    open_items = [x for x in all_items if not x.get("cancelled") and dday(x.get("close", ""), now) not in ("", "마감")]
+    open_items = [x for x in all_items if not x.get("cancelled") and next_deadline(x, now)]
+    for x in open_items:
+        nd = next_deadline(x, now)
+        x["_deadline"] = nd.strftime("%Y-%m-%d %H:%M") if nd else ""
     try:
         push.send_all(topic, new_items, open_items, os.environ.get("APP_URL", "https://github.com"),
                       lambda c: dday(c, now), APP_NAME)

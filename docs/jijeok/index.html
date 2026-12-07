@@ -32,7 +32,7 @@
   </div>
 </div>
 
-<details>
+<details id="keybox">
   <summary>브이월드 인증키 설정 (처음 한 번)</summary>
   <label>인증키</label>
   <input id="key" placeholder="브이월드에서 발급받은 인증키">
@@ -52,6 +52,7 @@ const LS = { get(k){ try{return localStorage.getItem(k)}catch(e){return null} },
              set(k,v){ try{localStorage.setItem(k,v)}catch(e){} } };
 if (location.protocol.startsWith("http")) $("domain").value = location.origin;
 ["key","domain","crs"].forEach(k => { const v = LS.get("jj_"+k); if (v) $(k).value = v; });
+if (!$("key").value) $("keybox").open = true;
 
 function log(msg, isErr){
   const d = document.createElement("div");
@@ -265,7 +266,7 @@ $("go").onclick = async () => {
   try{
     const key=$("key").value.trim(), domain=$("domain").value.trim(), crs=$("crs").value.trim();
     const address=$("addr").value.trim(), R=parseFloat($("radius").value)||20;
-    if (!key) throw new Error("'브이월드 인증키 설정'을 열고 인증키를 넣어 주세요.");
+    if (!key){ $("keybox").open = true; $("key").focus(); throw new Error("NOKEY"); }
     LS.set("jj_key",key); LS.set("jj_domain",domain); LS.set("jj_crs",crs);
     const tm = makeTM(crs);
 
@@ -320,8 +321,9 @@ $("go").onclick = async () => {
     log(`   대지 면적(지적도 기준) 약 ${siteRings.reduce((s,r)=>s+area(r),0).toFixed(1)}㎡ · 인접필지 ${cntNear}필 · 도로 ${cntRoad}필`);
     log(`   저장: 다운로드 폴더 → ${name}`);
   } catch(e){
+    if (e.message === "NOKEY"){ log("아래 칸에 브이월드 인증키를 넣고 다시 눌러 주세요.", true); return; }
     log("오류: " + e.message, true);
-    if (/key|인증|INCORRECT|domain/i.test(e.message))
+    if (/key|INCORRECT|domain|인증키/i.test(e.message))
       log("인증키 설정의 '서비스 URL'을 브이월드 인증키 관리에 등록된 주소와 똑같이 맞춰 주세요.", true);
   } finally { $("go").disabled=false; }
 };

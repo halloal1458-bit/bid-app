@@ -533,11 +533,26 @@ def run(now=None, client=None, sclient=None, notify=None, log=print):
 
 
 # ---------------------------------------------------------------- 카카오톡
-def next_deadline(x, now):
-    """가장 가까운 '앞으로의' 공식 마감: 설계공모=참가등록마감, 일반=참가자격등록마감·입찰마감."""
+DEADLINE_LABEL = {"rgstClose": "참가등록마감", "qualClose": "자격등록마감", "close": "입찰마감"}
+
+
+def next_deadline(x, now, with_label=False):
+    """가장 가까운 '앞으로의' 공식 마감(나라장터 값만): 설계공모=참가등록마감, 일반=참가자격등록·입찰서 마감."""
     keys = ("rgstClose",) if x.get("compe") else ("qualClose", "close")
-    ds = [d for d in (parse_dt(x.get(k, "")) for k in keys) if d and d >= now]
-    return min(ds) if ds else None
+    ds = sorted((d, k) for d, k in ((parse_dt(x.get(k, "")), k) for k in keys) if d and d >= now)
+    if not ds:
+        return (None, "") if with_label else None
+    return (ds[0][0], DEADLINE_LABEL[ds[0][1]]) if with_label else ds[0][0]
+
+
+def is_open(x, now):
+    """아직 진행 중인지: 공식 마감이 남았거나, 마감 정보가 없으면 개찰일 기준."""
+    if x.get("cancelled"):
+        return False
+    if next_deadline(x, now):
+        return True
+    end = parse_dt(x.get("open", "")) or parse_dt(x.get("close", ""))
+    return bool(end and end >= now)
 
 
 def dday(close, now):
@@ -554,8 +569,8 @@ def won(n):
 
 def make_message(new_items, all_items, now):
     md = f"{now.month}/{now.day}"
-    open_items = [x for x in all_items if not x.get("cancelled") and next_deadline(x, now)]
-    soon = [x for x in open_items if (next_deadline(x, now).date() - now.date()).days <= 2]
+    open_items = [x for x in all_items if is_open(x, now)]
+    soon = [x for x in open_items if next_deadline(x, now) and (next_deadline(x, now).date() - now.date()).days <= 2]
     head = f"[{APP_NAME}] {md}"
     if not new_items:
         text = f"{head}\n새 공고 없음 · 진행 중 {len(open_items)}건"
@@ -571,7 +586,8 @@ def make_message(new_items, all_items, now):
         tag = "전국" if x["region"] == "전국" else x["region"]
         t = x["title"] if len(x["title"]) <= 22 else x["title"][:21] + "…"
         nd = next_deadline(x, now)
-        line = f"• [{tag}] {t} {dday(nd.strftime('%Y-%m-%d %H:%M'), now) if nd else ''}"
+        when = dday(nd.strftime('%Y-%m-%d %H:%M'), now) if nd else "마감일 원문확인"
+        line = f"• [{tag}] {t} {when}"
         if len("\n".join(lines + [line])) > 180:
             break
         lines.append(line)
@@ -610,10 +626,11 @@ def notify_push(new_items, all_items, cfg, now, log=print):
         return "not-configured"
     if not new_items and not cfg.get("새공고_없을때도_알림", True):
         return "skip"
-    open_items = [x for x in all_items if not x.get("cancelled") and next_deadline(x, now)]
+    open_items = [x for x in all_items if is_open(x, now)]
     for x in open_items:
-        nd = next_deadline(x, now)
+        nd, label = next_deadline(x, now, with_label=True)
         x["_deadline"] = nd.strftime("%Y-%m-%d %H:%M") if nd else ""
+        x["_deadlineLabel"] = label
     try:
         push.send_all(topic, new_items, open_items, os.environ.get("APP_URL", "https://github.com"),
                       lambda c: dday(c, now), APP_NAME)

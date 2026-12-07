@@ -43,11 +43,12 @@ def _won(n):
 
 def item_lines(x, dday):
     parts = [x.get("org") or x.get("demand") or ""]
-    dl = x.get("_deadline") or x.get("close", "")
-    d = dday(dl)
+    dl = x.get("_deadline", "")
+    d = dday(dl) if dl else ""
     if d:
-        label = "참가등록 마감" if x.get("compe") else "마감"
-        parts.append(f"{label} {d} ({dl[5:16].replace('-', '/')})")
+        parts.append(f"{x.get('_deadlineLabel') or '마감'} {d} ({dl[5:16].replace('-', '/')})")
+    else:
+        parts.append("⚠ 마감일 정보 없음 — 공고 원문 확인")
     amt = x.get("price") or x.get("budget")
     if amt:
         parts.append(f"추정 {amt / 1e8:.2f}억" if amt >= 1e8 else f"추정 {amt // 10000:,}만")
@@ -88,6 +89,6 @@ def send_all(topic, new_items, open_items, app_url, dday, app_name="입찰전문
         lines = []
         for x in soon[:6]:
             b = (x.get("bid") or {}).get("amount")
-            lines.append(f"• {dday(x['_deadline'])} {x['_deadline'][11:16]} {x['title'][:28]}" + (f" — {_won(b)}" if b else ""))
+            lines.append(f"• {x.get('_deadlineLabel', '')} {dday(x['_deadline'])} {x['_deadline'][11:16]} {x['title'][:24]}" + (f" — {_won(b)}" if b else ""))
         publish(topic, f"⏰ 마감 임박 {len(soon)}건", "\n".join(lines), click=app_url,
                 tags=["alarm_clock"], priority=5, icon=icon)

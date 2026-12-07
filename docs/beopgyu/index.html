@@ -125,6 +125,7 @@ details{border-top:1px solid var(--line);padding-top:12px;margin-top:20px}summar
     <label>인접대지 이격 (m, 외벽 마감면 기준)<input id="sSide" type="number" step="0.1" value="0.5"></label>
     <label>도로 경계 이격 (m, 외벽 마감면 기준)<input id="sRoad" type="number" step="0.1" value="0.5"></label>
     <label>주차 방식<select id="sPk"><option value="piloti">1층 필로티 (1층 면적에서 공제)</option><option value="outdoor">옥외 공지</option><option value="none">별도(지하 등) — 면적 공제 없음</option></select></label>
+    <label>주차대수 직접 지정 (비우면 자동)<input id="sPkN" type="number" step="1" min="0" placeholder="자동"></label>
     <label>주차 1대당 소요면적 (㎡)<select id="sPkA"><option value="12.5">12.5 — 도로에서 바로 진입</option><option value="25">25 — 내부 차로 포함</option></select></label>
     <label>세대수 (주택 용도일 때)<input id="sHh" type="number" step="1" value="0"></label>
     <label>대지면적 직접 입력 (㎡, 비우면 도형 면적)<input id="sArea" type="number" step="0.1"></label>
@@ -215,7 +216,7 @@ function edges(){const p=site.poly;return p.map((a,i)=>{const b=p[(i+1)%p.length
 /* ---------- 설정 ---------- */
 function S(){const n=id=>parseFloat($(id).value);const list=$("sList").value.split(/[,\s]+/).map(Number).filter(v=>v>0);
  const mx=Math.max(1,Math.min(30,Math.round(n("sMax"))||7));const hs=[];for(let i=0;i<mx;i++)hs.push(list[i]||(i===0?(n("sF1")||4.2):(list.length?list[list.length-1]:(n("sTy")||3.6))));
- return{hs,par:n("sPar")||0,side:isNaN(n("sSide"))?.5:n("sSide"),road:isNaN(n("sRoad"))?.5:n("sRoad"),pk:$("sPk").value,w:isNaN(n("sW"))?.3:Math.max(0,n("sW"))/1000,minA:isNaN(n("sMin"))?30:n("sMin"),pkA:n("sPkA")||12.5,hh:Math.max(0,n("sHh")||0),area:n("sArea"),ditch:$("sDitch").checked,use:USES.find(u=>u.k===$("use").value)}}
+ return{hs,par:n("sPar")||0,side:isNaN(n("sSide"))?.5:n("sSide"),road:isNaN(n("sRoad"))?.5:n("sRoad"),pk:$("sPk").value,pkN:$("sPkN").value===""?null:Math.max(0,Math.round(n("sPkN"))),w:isNaN(n("sW"))?.3:Math.max(0,n("sW"))/1000,minA:isNaN(n("sMin"))?30:n("sMin"),pkA:n("sPkA")||12.5,hh:Math.max(0,n("sHh")||0),area:n("sArea"),ditch:$("sDitch").checked,use:USES.find(u=>u.k===$("use").value)}}
 
 /* ---------- 주차 ---------- */
 function parking(u,A,busan,hh){
@@ -241,10 +242,13 @@ function compute(){
  const need=H=>z.sun?(H<=10?1.5:H/2):0;
  const fl=[];let H=0;for(let i=0;i<s.hs.length;i++){H+=s.hs[i];const Hc=H+s.par,nd=need(Hc);const c=cells.filter(q=>q[2]>=nd+s.w-1e-9&&q[4]>=s.w-1e-9);fl.push({i,h:s.hs[i],top:H,Hc,nd,cells:c,can:c.length*g*g})}
  const BCR=A*bcr/100,FAR=A*far/100;
- let n=0,res;
- for(let it=0;it<12;it++){let tot=0;const rows=[];const pkA=s.pk==="piloti"?n*s.pkA:0;
+ const run=n=>{let tot=0;const rows=[];const pkA=s.pk==="piloti"?n*s.pkA:0;
   for(const f of fl){if(f.can<=0)break;let plan=Math.min(f.can,BCR);let car=0;if(f.i===0&&s.pk==="piloti"){car=Math.min(plan,pkA);plan-=car}plan=Math.max(0,Math.min(plan,FAR-tot));if(f.i>0&&(plan<=.5||f.can<s.minA))break;tot+=plan;rows.push({...f,plan,car,cum:tot})}
-  const pk=parking(s.use,tot,busan,s.hh);const nn=roundPk(pk.raw);res={rows,tot,pk,n:nn};if(nn===n)break;n=nn}
+  const pk=parking(s.use,tot,busan,s.hh);return{rows,tot,pk,need:roundPk(pk.raw)}};
+ // 1층 필로티에 n대를 두었을 때 법정 대수가 n 이하가 되는 가장 작은 n (진동 없이 한 번에 결정)
+ let res;if(s.pkN!=null){const t=run(s.pkN);res={...t,n:s.pkN,fixed:true}}else for(let n=0;n<=400;n++){const t=run(n);if(t.need<=n||s.pk!=="piloti"){res={...t,n:s.pk==="piloti"?n:t.need};break}}
+ if(!res){const t=run(0);res={...t,n:t.need}}
+ res.need=res.need??res.n;
  const srt=cells.filter(q=>q[4]>=s.w-1e-9).sort((a,b)=>b[2]-a[2]);
  for(const f of res.rows){const avail=srt.findIndex(c=>c[2]<f.nd+s.w-1e-9);const lim=avail<0?srt.length:avail;const nn=Math.max(0,Math.min(lim,Math.round((f.plan+f.car)/(g*g))));
   f.pcells=srt.slice(0,nn).sort((a,b)=>a[3]-b[3]);f.foot=nn*g*g;f.thr=nn?srt[nn-1][2]:f.nd+s.w;
@@ -301,7 +305,7 @@ function render(){
  $("sampleNote").textContent=site.sample?"예시 대지: 신평동 238 형상은 토지이음 1/500 확인도면에서 읽은 개략치이며, 이웃 지번 경계는 그림용 근사입니다.":"";
  $("tLand").innerHTML=`<tr><th>항목</th><th>내용</th></tr>`+[["소재지",site.addr],["PNU",site.pnu||"–"],["지번·지목",site.jibun||"–"],["용도지역",site.zone],["대지면적",`${f1(r.A)}㎡${r.s.area>0?" (직접 입력)":" (도형 면적)"}`],["접한 경계",r.E.map(e=>`${e.jibun||"미확인"} ${f1(e.len)}m`).join(", ")]].map(a=>`<tr><td>${a[0]}</td><td>${esc(a[1])}</td></tr>`).join("");
  const pr=r.pk;$("tPark").innerHTML=`<tr><th>용도</th><th>기준</th><th class="n">산정</th><th class="n">대수</th></tr><tr><td>${esc(u.name)}</td><td>${esc(pr.rule)}</td><td class="n">${u.unit?r.s.hh+"세대":f1(r.tot)+"㎡ → "+(Math.round(pr.raw*100)/100)}</td><td class="n"><b>${r.n}대</b></td></tr>`;
- $("parkNote").textContent=(r.s.pk==="piloti"?`1층 필로티 주차 ${r.n}대 × ${r.s.pkA}㎡ = ${f1(r.n*r.s.pkA)}㎡를 1층 면적에서 뺐습니다(용적률 산정 제외, 건폐율에는 포함). `:r.s.pk==="outdoor"?`옥외 주차 소요 ${f1(r.n*r.s.pkA)}㎡ / 남는 공지 약 ${f1(r.open)}㎡ — ${r.n*r.s.pkA<=r.open?"면적상 가능":"부족, 배치 재검토"}. `:"")+"소수점 0.5 이상은 1대로 올리고, 1대 미만이면 0대로 봅니다(주차장법 시행령 별표1 비고).";
+ $("parkNote").textContent=(r.s.pk==="piloti"?`1층 필로티 주차 ${r.n}대 × ${r.s.pkA}㎡ = ${f1(r.n*r.s.pkA)}㎡를 1층 면적에서 뺐습니다(용적률 산정 제외, 건폐율에는 포함). `:r.s.pk==="outdoor"?`옥외 주차 소요 ${f1(r.n*r.s.pkA)}㎡ / 남는 공지 약 ${f1(r.open)}㎡ — ${r.n*r.s.pkA<=r.open?"면적상 가능":"부족, 배치 재검토"}. `:"")+(r.fixed?(r.need>r.n?`⚠ 직접 지정한 ${r.n}대가 법정 ${r.need}대보다 적습니다. `:`직접 지정 ${r.n}대 (법정 ${r.need}대). `):"")+"소수점 0.5 이상은 1대로 올리고, 1대 미만이면 0대로 봅니다(주차장법 시행령 별표1 비고).";
  $("tFloor").innerHTML=`<tr><th>층</th><th class="n">층고</th><th class="n">높이</th><th class="n">북측 이격</th><th class="n">일조상 가능(중심선)</th><th class="n">필로티 주차</th><th class="n">바닥면적(중심선)</th><th class="n">평</th><th class="n">누계</th><th class="n">누계(평)</th><th class="n">용적률 누계</th></tr>`+r.rows.map(f=>`<tr><td>${f.i+1}F</td><td class="n">${f1(f.h)}m</td><td class="n">${f1(f.Hc)}m</td><td class="n">${r.z.sun?f1(f.nd)+"m":"–"}</td><td class="n">${f1(f.can)}㎡</td><td class="n">${f.car?f1(f.car)+"㎡":"–"}</td><td class="n"><b>${f1(f.plan)}㎡</b></td><td class="n"><b>${py(f.plan)}</b></td><td class="n">${f1(f.cum)}㎡</td><td class="n">${py(f.cum)}</td><td class="n">${f1(f.cum/r.A*100)}%</td></tr>`).join("")+`<tr><td><b>계</b></td><td></td><td></td><td></td><td></td><td></td><td class="n"><b>${f1(r.tot)}㎡</b></td><td class="n"><b>${py(r.tot)}</b></td><td></td><td></td><td class="n"><b>${f1(r.tot/r.A*100)}%</b></td></tr>`;
  const ba=Math.max(0,...r.rows.map(f=>f.plan+f.car));
  $("tRatio").innerHTML=`<tr><th>항목</th><th class="n">면적</th><th class="n">평</th><th class="n">계획</th><th class="n">한도</th><th class="n">여유</th></tr>`+[["대지면적",r.A,null,null,null],["건축면적 · 건폐율",ba,ba/r.A*100,r.bcr,r.BCR-ba],["연면적(용적률 산정) · 용적률",r.tot,r.tot/r.A*100,r.far,r.FAR-r.tot]].map(a=>`<tr><td>${a[0]}</td><td class="n">${f1(a[1])}㎡</td><td class="n">${py(a[1])}</td><td class="n">${a[2]==null?"–":"<b>"+f1(a[2])+"%</b>"}</td><td class="n">${a[3]==null?"–":a[3]+"%"}</td><td class="n">${a[4]==null?"–":f1(a[4])+"㎡"}</td></tr>`).join("");
@@ -418,7 +422,7 @@ $("mGo").addEventListener("click",()=>{
 /* ---------- 저장·이벤트 ---------- */
 $("kKey").value=store.get("vwKey")||"";$("kDom").value=store.get("vwDom")||"";
 $("kSave").addEventListener("click",()=>{store.set("vwKey",$("kKey").value.trim());store.set("vwDom",$("kDom").value.trim());say("인증키를 이 브라우저에 저장했습니다.")});
-const SET=["sF1","sTy","sMax","sMin","sW","sList","sPar","sSide","sRoad","sPk","sPkA","sHh","sArea","sDitch","use"];
+const SET=["sF1","sTy","sMax","sMin","sW","sPkN","sList","sPar","sSide","sRoad","sPk","sPkA","sHh","sArea","sDitch","use"];
 for(const id of SET){const v=store.get("set_"+id);if(v!=null){if($(id).type==="checkbox")$(id).checked=v==="1";else $(id).value=v}
  $(id).addEventListener("input",()=>{store.set("set_"+id,$(id).type==="checkbox"?($(id).checked?"1":"0"):$(id).value);render()})}
 if(!/github\.io$/.test(location.hostname))$("away").hidden=false;

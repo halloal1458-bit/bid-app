@@ -1,10 +1,58 @@
 {
  "app": "입찰전문요원",
- "updated": "2026-12-07 20:47",
- "runDate": "2026-12-07",
- "newCount": 0,
- "historyCount": 4809,
+ "updated": "2026-12-08 07:38",
+ "runDate": "2026-12-08",
+ "newCount": 1,
+ "historyCount": 5199,
  "items": [
+  {
+   "id": "R26BK01881908-000",
+   "no": "R26BK01881908",
+   "ord": "000",
+   "title": "[입찰대행] 주택건설공사 감리자(건축) 모집공고[공주시 신관동 478-5 외 5필지 공동주택 신축공사]",
+   "org": "충청남도 공주시",
+   "demand": "충청남도 공주시",
+   "cats": [
+    "감리"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "",
+   "checks": [
+    "지역(나라장터)"
+   ],
+   "flags": [
+    "자격 직접 확인"
+   ],
+   "evidence": "",
+   "doc": "1 주택건설공사 감리자(건축) 모집공고문[공주시 신관동 478-5 외 5필지 공동주택 신축공사].pdf",
+   "kind": "등록공고",
+   "posted": "2026-12-08 07:33:46",
+   "close": "2026-12-15 14:00:00",
+   "open": "2026-12-15 15:00:00",
+   "price": 658200220,
+   "budget": 658200220,
+   "method": "일반경쟁",
+   "award": "제한적최저가(낙찰하한율)-제한적최저가(낙찰하한율)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01881908&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-11 10:00:00",
+   "qualClose": "2026-12-14 18:00",
+   "jointClose": "",
+   "base": 638454210.0,
+   "lwlt": 84.95,
+   "priceMethod": "복수예가",
+   "range": 3,
+   "firstSeen": "2026-12-08",
+   "bid": {
+    "amount": 540631278,
+    "rate": 99.68,
+    "lwlt": 84.95,
+    "same": 15,
+    "n": 4315,
+    "lwltDefault": false
+   }
+  },
   {
    "id": "R26BK01883980-000",
    "no": "R26BK01883980",
@@ -93,11 +141,11 @@
    "range": 3,
    "firstSeen": "2026-12-07",
    "bid": {
-    "amount": 3196847137,
-    "rate": 100.1,
+    "amount": 3196527772,
+    "rate": 100.09,
     "lwlt": 80.45,
-    "same": 10,
-    "n": 3973,
+    "same": 26,
+    "n": 4315,
     "lwltDefault": false
    }
   },
@@ -644,11 +692,11 @@
    "range": 2,
    "firstSeen": "2026-12-05",
    "bid": {
-    "amount": 614038375,
-    "rate": 99.96,
+    "amount": 614099804,
+    "rate": 99.97,
     "lwlt": 85.495,
     "same": 8,
-    "n": 836,
+    "n": 884,
     "lwltDefault": false
    },
    "compe": false,
@@ -691,11 +739,11 @@
    "range": 3,
    "firstSeen": "2026-12-05",
    "bid": {
-    "amount": 8036929,
-    "rate": 100.1,
+    "amount": 8037732,
+    "rate": 100.11,
     "lwlt": 90.0,
     "same": 1,
-    "n": 3973,
+    "n": 4315,
     "lwltDefault": false
    },
    "compe": false,
@@ -781,11 +829,11 @@
    "range": 3,
    "firstSeen": "2026-12-05",
    "bid": {
-    "amount": 334209649,
-    "rate": 100.1,
+    "amount": 334243037,
+    "rate": 100.11,
     "lwlt": 84.95,
     "same": 3,
-    "n": 3973,
+    "n": 4315,
     "lwltDefault": false
    },
    "compe": false,
@@ -1403,7 +1451,7 @@
     "rate": 99.96,
     "lwlt": 88.0,
     "same": 0,
-    "n": 836,
+    "n": 884,
     "lwltDefault": false
    },
    "compe": false,

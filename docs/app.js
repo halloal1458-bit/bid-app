@@ -14,10 +14,14 @@
   };
   const today = new Date(); today.setHours(0, 0, 0, 0);
 
+  // 날짜만 있는 값(공고문에서 읽은 날짜 등)은 그날 23:59 마감으로 보고, 화면에는 시각을 쓰지 않음
   const parse = (s) => {
     if (!s) return null;
     const m = String(s).match(/(\d{4})-?(\d{2})-?(\d{2})(?:[ T]?(\d{2}):?(\d{2}))?/);
-    return m ? new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null;
+    if (!m) return null;
+    const d = m[4] !== undefined ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : new Date(+m[1], m[2] - 1, +m[3], 23, 59);
+    d._dateOnly = m[4] === undefined;
+    return d;
   };
   const dday = (d) => { if (!d) return null; const x = new Date(d); x.setHours(0, 0, 0, 0); return Math.round((x - today) / 864e5); };
   const dtxt = (n) => n === null ? '-' : n < 0 ? '지남' : n === 0 ? 'D-day' : `D-${n}`;
@@ -38,7 +42,7 @@
     const n = dday(d);
     return { t: n === 0 ? '오늘' : `D-${n}`, c: n <= 2 ? 'urgent' : n <= 5 ? 'soon' : '' };
   };
-  const dateCell = (d) => { const l = dlabel(d); return d ? `<span class="dday ${l.c}">${l.t}</span> ${md(d)} ${hm(d)}` : '<span class="miss">정보 없음</span>'; };
+  const dateCell = (d) => { const l = dlabel(d); return d ? `<span class="dday ${l.c}">${l.t}</span> ${md(d)}${d._dateOnly ? '' : ' ' + hm(d)}` : '<span class="miss">정보 없음</span>'; };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function toast(msg) {
@@ -61,6 +65,8 @@
     x._reg = x._compe ? parse(x.rgstClose) : null;          // 나라장터 공식 참가등록마감
     x._regDoc = x._compe && !x._reg ? parse(s['참가등록']) : null;  // 공고문에서 읽은 추정값
     x._sub = parse(s['작품제출']);
+    if (x._sub && x._open && x._sub - x._open > 2 * 864e5) x._sub = null;  // 작품제출이 개찰보다 한참 늦으면 잘못 읽은 값
+    if (x._reg && x._open && x._reg > x._open) x._reg = null;            // 참가등록이 개찰보다 늦을 수 없음
     // 핵심 마감(정렬·D-day·알림 기준)
     const cands = x._compe ? [x._reg || x._regDoc || x._open] : [x._qual, x._close];
     const future = cands.filter((d) => d && d >= now).sort((a, b) => a - b);
@@ -148,7 +154,8 @@
       x._compe ? '<span class="tag cat">공모</span>' : '',
       x.cancelled ? '<span class="tag warn">취소</span>' : '',
       x._local ? `<span class="tag local">${esc(x.region)} 제한</span>` : '<span class="tag">전국</span>',
-      x.changed || (x.ord && x.ord !== '000') ? '<span class="tag warn">정정</span>' : '',
+      (x.ord && x.ord !== '000') || /변경|정정/.test(x.kind || '') ? '<span class="tag warn">정정공고</span>' : '',
+      x.changed && x.changed >= state.runDate ? '<span class="tag warn">일정 변경됨</span>' : '',
       ...(x.flags || []).map((f) => `<span class="tag warn">${esc(f)}</span>`),
     ].join('');
   }

@@ -326,7 +326,9 @@ def official_dates(it):
     }
     joint = g(it, "cmmnSpldmdAgrmntClseDt")
     if compe:
-        d["rgstClose"] = joint                    # 설계공모: 나라장터 '참가등록마감일시'
+        # 설계공모: 나라장터 '참가등록마감일시'. 단, 개찰(작품 개봉)보다 늦으면 참가등록일 수 없으므로 쓰지 않음
+        jd, od = parse_dt(joint), parse_dt(d["open"])
+        d["rgstClose"] = joint if (jd and (not od or jd <= od)) else ""
     else:
         d["jointClose"] = joint                   # 일반 용역: 공동수급협정서 제출 마감
     return d
@@ -365,8 +367,8 @@ def refresh_official(client, by_no, now, today, skip, log=print):
         if "취소" in rec["kind"]:
             rec["cancelled"] = True
         after = {k: rec.get(k, "") for k in before}
-        if after != before:
-            rec["changed"] = today
+        if any(before[k] and before[k] != after[k] for k in before):
+            rec["changed"] = today  # 이미 있던 날짜·차수가 바뀐 경우만 '변경'으로 표시
             log(f"  ~ 변경 반영 {rec['title'][:30]}: " + ", ".join(f"{k} {before[k] or '-'}→{after[k] or '-'}" for k in before if before[k] != after[k]))
     log(f"원본 재확인: {n}건")
 

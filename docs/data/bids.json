@@ -80,7 +80,7 @@
    "compe": true,
    "begin": "",
    "qualClose": "",
-   "rgstClose": "2027-02-18 18:00:00",
+   "rgstClose": "",
    "base": 0.0,
    "lwlt": 0.0,
    "priceMethod": "비예가",
@@ -465,7 +465,6 @@
    "priceMethod": "복수예가",
    "range": 2,
    "firstSeen": "2026-12-05",
-   "changed": "2026-12-07",
    "bid": {
     "none": "기초금액 공개 전 (공개되면 다음 날 아침 계산)"
    }
@@ -647,7 +646,6 @@
    "begin": "2026-12-07 10:00:00",
    "qualClose": "2026-12-07 10:00",
    "jointClose": "",
-   "changed": "2026-12-07",
    "result": {
     "winner": "경덕건축사사무소",
     "amount": 46305000,
@@ -745,8 +743,7 @@
    "compe": false,
    "begin": "2026-12-04 16:50:00",
    "qualClose": "2026-12-04 18:00",
-   "jointClose": "",
-   "changed": "2026-12-07"
+   "jointClose": ""
   },
   {
    "id": "R26BK01880689-000",
@@ -788,8 +785,7 @@
    "compe": true,
    "begin": "",
    "qualClose": "",
-   "rgstClose": "2027-02-12 18:00:00",
-   "changed": "2026-12-07",
+   "rgstClose": "",
    "schedule": {
     "참가등록": "2026-12-09",
     "질의": "2026-12-11",
@@ -839,7 +835,6 @@
    "begin": "2026-12-07 09:00:00",
    "qualClose": "2026-12-06 18:00",
    "jointClose": "",
-   "changed": "2026-12-07",
    "result": {
     "winner": "이름 건축사사무소",
     "amount": 17787000,
@@ -989,8 +984,7 @@
    "compe": false,
    "begin": "2026-12-09 10:00:00",
    "qualClose": "2026-12-09 10:00",
-   "jointClose": "2026-12-08 18:00:00",
-   "changed": "2026-12-07"
+   "jointClose": "2026-12-08 18:00:00"
   },
   {
    "id": "R26BK01879527-000",
@@ -1037,8 +1031,7 @@
    "compe": false,
    "begin": "2026-12-08 10:00:00",
    "qualClose": "2026-12-09 18:00",
-   "jointClose": "",
-   "changed": "2026-12-07"
+   "jointClose": ""
   },
   {
    "id": "R26BK01878925-000",
@@ -1080,8 +1073,7 @@
    "compe": false,
    "begin": "2026-12-04 10:00:00",
    "qualClose": "2026-12-11 18:00",
-   "jointClose": "2026-12-11 18:00:00",
-   "changed": "2026-12-07"
+   "jointClose": "2026-12-11 18:00:00"
   },
   {
    "id": "R26BK01877608-000",
@@ -1129,8 +1121,7 @@
    "compe": false,
    "begin": "2026-12-14 09:00:00",
    "qualClose": "2026-12-15 18:00",
-   "jointClose": "",
-   "changed": "2026-12-07"
+   "jointClose": ""
   },
   {
    "id": "R26BK01858123-000",
@@ -1180,8 +1171,7 @@
    "compe": false,
    "begin": "2026-12-03 13:00:00",
    "qualClose": "2026-12-03 18:00",
-   "jointClose": "",
-   "changed": "2026-12-07"
+   "jointClose": ""
   },
   {
    "id": "R26BK01876339-000",
@@ -1232,8 +1222,7 @@
    "compe": false,
    "begin": "2026-12-03 13:00:00",
    "qualClose": "2026-12-03 14:00",
-   "jointClose": "",
-   "changed": "2026-12-07"
+   "jointClose": ""
   },
   {
    "id": "R26BK01858162-000",
@@ -1283,8 +1272,7 @@
    "compe": false,
    "begin": "2026-12-03 13:00:00",
    "qualClose": "2026-12-03 18:00",
-   "jointClose": "",
-   "changed": "2026-12-07"
+   "jointClose": ""
   },
   {
    "id": "R26BK01858167-000",
@@ -1327,8 +1315,7 @@
    "compe": false,
    "begin": "2026-12-03 13:00:00",
    "qualClose": "2026-12-03 18:00",
-   "jointClose": "",
-   "changed": "2026-12-07"
+   "jointClose": ""
   },
   {
    "id": "R26BK01876039-000",
@@ -1462,8 +1449,7 @@
    "compe": false,
    "begin": "2026-12-03 13:00:00",
    "qualClose": "2026-12-03 18:00",
-   "jointClose": "",
-   "changed": "2026-12-07"
+   "jointClose": ""
   },
   {
    "id": "R26BK01875641-000",
@@ -1514,8 +1500,7 @@
    "schedVer": 2,
    "begin": "2026-12-03 10:00:00",
    "qualClose": "2026-12-03 18:00",
-   "jointClose": "",
-   "changed": "2026-12-07"
+   "jointClose": ""
   },
   {
    "id": "R26BK01863654-000",
@@ -1565,8 +1550,7 @@
    "compe": false,
    "begin": "2026-12-03 13:00:00",
    "qualClose": "2026-12-03 18:00",
-   "jointClose": "",
-   "changed": "2026-12-07"
+   "jointClose": ""
   },
   {
    "id": "R26BK01863655-000",
@@ -1707,7 +1691,6 @@
    "begin": "",
    "qualClose": "",
    "rgstClose": "2026-12-09 16:00:00",
-   "changed": "2026-12-07",
    "schedVer": 2
   },
   {
@@ -1756,8 +1739,7 @@
    "compe": false,
    "begin": "2026-12-03 10:00:00",
    "qualClose": "2026-12-08 18:00",
-   "jointClose": "",
-   "changed": "2026-12-07"
+   "jointClose": ""
   },
   {
    "id": "R26BK01874283-000",
@@ -1898,8 +1880,7 @@
    "compe": false,
    "begin": "2026-12-02 09:35:00",
    "qualClose": "2026-12-02 10:30",
-   "jointClose": "",
-   "changed": "2026-12-07"
+   "jointClose": ""
   },
   {
    "id": "R26BK01871552-000",
@@ -1950,8 +1931,7 @@
    "compe": false,
    "begin": "2026-12-04 11:00:00",
    "qualClose": "2026-12-03 18:00",
-   "jointClose": "",
-   "changed": "2026-12-07"
+   "jointClose": ""
   },
   {
    "id": "R26BK01871441-000",

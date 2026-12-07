@@ -121,8 +121,9 @@ details{border-top:1px solid var(--line);padding-top:12px;margin-top:20px}summar
     <label>층별 층고 직접 입력 (쉼표로)<input id="sList" placeholder="예: 4.5, 3.6, 3.3"></label>
     <label>최소 층면적 (㎡, 이보다 작으면 층 제외)<input id="sMin" type="number" step="1" value="30"></label>
     <label>각 층 상부 난간·파라펫 (m)<input id="sPar" type="number" step="0.1" value="0"></label>
-    <label>인접대지 이격 (m)<input id="sSide" type="number" step="0.1" value="0.5"></label>
-    <label>도로 경계 이격 (m)<input id="sRoad" type="number" step="0.1" value="0.5"></label>
+    <label>중심선~외벽 마감 (mm, 벽체 두께 1/2 + 마감)<input id="sW" type="number" step="10" value="300"></label>
+    <label>인접대지 이격 (m, 외벽 마감면 기준)<input id="sSide" type="number" step="0.1" value="0.5"></label>
+    <label>도로 경계 이격 (m, 외벽 마감면 기준)<input id="sRoad" type="number" step="0.1" value="0.5"></label>
     <label>주차 방식<select id="sPk"><option value="piloti">1층 필로티 (1층 면적에서 공제)</option><option value="outdoor">옥외 공지</option><option value="none">별도(지하 등) — 면적 공제 없음</option></select></label>
     <label>주차 1대당 소요면적 (㎡)<select id="sPkA"><option value="12.5">12.5 — 도로에서 바로 진입</option><option value="25">25 — 내부 차로 포함</option></select></label>
     <label>세대수 (주택 용도일 때)<input id="sHh" type="number" step="1" value="0"></label>
@@ -214,7 +215,7 @@ function edges(){const p=site.poly;return p.map((a,i)=>{const b=p[(i+1)%p.length
 /* ---------- 설정 ---------- */
 function S(){const n=id=>parseFloat($(id).value);const list=$("sList").value.split(/[,\s]+/).map(Number).filter(v=>v>0);
  const mx=Math.max(1,Math.min(30,Math.round(n("sMax"))||7));const hs=[];for(let i=0;i<mx;i++)hs.push(list[i]||(i===0?(n("sF1")||4.2):(list.length?list[list.length-1]:(n("sTy")||3.6))));
- return{hs,par:n("sPar")||0,side:isNaN(n("sSide"))?.5:n("sSide"),road:isNaN(n("sRoad"))?.5:n("sRoad"),pk:$("sPk").value,minA:isNaN(n("sMin"))?30:n("sMin"),pkA:n("sPkA")||12.5,hh:Math.max(0,n("sHh")||0),area:n("sArea"),ditch:$("sDitch").checked,use:USES.find(u=>u.k===$("use").value)}}
+ return{hs,par:n("sPar")||0,side:isNaN(n("sSide"))?.5:n("sSide"),road:isNaN(n("sRoad"))?.5:n("sRoad"),pk:$("sPk").value,w:isNaN(n("sW"))?.3:Math.max(0,n("sW"))/1000,minA:isNaN(n("sMin"))?30:n("sMin"),pkA:n("sPkA")||12.5,hh:Math.max(0,n("sHh")||0),area:n("sArea"),ditch:$("sDitch").checked,use:USES.find(u=>u.k===$("use").value)}}
 
 /* ---------- 주차 ---------- */
 function parking(u,A,busan,hh){
@@ -236,16 +237,22 @@ function compute(){
  const cells=[];
  for(let x=x0+g/2;x<x1;x+=g){const li=vint(site.poly,x);if(!li.length)continue;const un=merge(li.concat(...ex.map(q=>vint(q.poly,x))));
   for(const[a,b]of li)for(let y=Math.ceil((a-y0)/g-.5)*g+y0+g/2;y<b;y+=g){const top=(un.find(v=>y>=v[0]-1e-6&&y<=v[1]+1e-6)||[0,b])[1];
-   let ok=true;for(const e of E){if(segd(x,y,e.a,e.b)<(e.road?s.road:s.side)-1e-9){ok=false;break}}if(ok)cells.push([x,y,top-y,cells.length])}}
+   let sl=1e9,rd=1e9;for(const e of E){const d=segd(x,y,e.a,e.b);sl=Math.min(sl,d-(e.road?s.road:s.side));if(e.road)rd=Math.min(rd,d)}if(sl>=-1e-9)cells.push([x,y,top-y,cells.length,sl,rd])}}
  const need=H=>z.sun?(H<=10?1.5:H/2):0;
- const fl=[];let H=0;for(let i=0;i<s.hs.length;i++){H+=s.hs[i];const Hc=H+s.par,nd=need(Hc);const c=cells.filter(q=>q[2]>=nd);fl.push({i,h:s.hs[i],top:H,Hc,nd,cells:c,can:c.length*g*g})}
+ const fl=[];let H=0;for(let i=0;i<s.hs.length;i++){H+=s.hs[i];const Hc=H+s.par,nd=need(Hc);const c=cells.filter(q=>q[2]>=nd+s.w-1e-9&&q[4]>=s.w-1e-9);fl.push({i,h:s.hs[i],top:H,Hc,nd,cells:c,can:c.length*g*g})}
  const BCR=A*bcr/100,FAR=A*far/100;
  let n=0,res;
  for(let it=0;it<12;it++){let tot=0;const rows=[];const pkA=s.pk==="piloti"?n*s.pkA:0;
   for(const f of fl){if(f.can<=0)break;let plan=Math.min(f.can,BCR);let car=0;if(f.i===0&&s.pk==="piloti"){car=Math.min(plan,pkA);plan-=car}plan=Math.max(0,Math.min(plan,FAR-tot));if(f.i>0&&(plan<=.5||f.can<s.minA))break;tot+=plan;rows.push({...f,plan,car,cum:tot})}
   const pk=parking(s.use,tot,busan,s.hh);const nn=roundPk(pk.raw);res={rows,tot,pk,n:nn};if(nn===n)break;n=nn}
- const srt=cells.slice().sort((a,b)=>b[2]-a[2]);
- for(const f of res.rows){const avail=srt.findIndex(c=>c[2]<f.nd);const lim=avail<0?srt.length:avail;const nn=Math.min(lim,Math.round((f.plan+f.car)/(g*g)));f.pcells=srt.slice(0,nn).sort((a,b)=>a[3]-b[3]);f.foot=nn*g*g}
+ const srt=cells.filter(q=>q[4]>=s.w-1e-9).sort((a,b)=>b[2]-a[2]);
+ for(const f of res.rows){const avail=srt.findIndex(c=>c[2]<f.nd+s.w-1e-9);const lim=avail<0?srt.length:avail;const nn=Math.max(0,Math.min(lim,Math.round((f.plan+f.car)/(g*g))));
+  f.pcells=srt.slice(0,nn).sort((a,b)=>a[3]-b[3]);f.foot=nn*g*g;f.thr=nn?srt[nn-1][2]:f.nd+s.w;
+  f.ocells=cells.filter(q=>q[2]>=Math.max(f.thr-s.w,f.nd)-1e-9);
+  if(f.car>0){const k=Math.round(f.car/(g*g));const re=E.filter(e=>e.road).sort((p,q)=>q.len-p.len)[0];const key=re?(c=>c[5]):(c=>c[2]);const m0=Math.min(...f.pcells.map(key));
+   const dx=re?(re.b[0]-re.a[0])/re.len:1,dy=re?(re.b[1]-re.a[1])/re.len:0,ax=re?re.a[0]:0,ay=re?re.a[1]:0;
+   let cand=f.pcells.filter(c=>key(c)<=m0+5);if(cand.length<k)cand=f.pcells.slice().sort((p,q)=>key(p)-key(q)).slice(0,k);
+   const by=cand.slice().sort((p,q)=>((p[0]-ax)*dx+(p[1]-ay)*dy)-((q[0]-ax)*dx+(q[1]-ay)*dy));const kk=new Set(by.slice(0,k).map(c=>c[3]));f.kcells=f.pcells.filter(c=>kk.has(c[3]));f.bcells=f.pcells.filter(c=>!kk.has(c[3]))}}
  const open=A-Math.min(BCR,fl[0]?fl[0].can:0);
  R={s,z,A,bcr,far,BCR,FAR,E,g,fl,...res,open,busan};
 }
@@ -262,19 +269,20 @@ function drawPlan(){
  o+=`</g><polygon points="${P(site.poly)}" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>`;
  const g=R.g,gs=g*k+.6;
  R.rows.forEach((f,i)=>{let d="";let run=null;const flush=()=>{if(run)d+=`M${(X(run[0])-gs/2).toFixed(1)} ${(Y(run[2])-gs/2).toFixed(1)}h${gs.toFixed(2)}V${(Y(run[1])+gs/2).toFixed(1)}h-${gs.toFixed(2)}z`};for(const c of f.pcells){if(run&&Math.abs(c[0]-run[0])<1e-6&&Math.abs(c[1]-run[2]-g)<g*.5)run[2]=c[1];else{flush();run=[c[0],c[1],c[1]]}}flush();o+=`<path d="${d}" fill="${FC[Math.min(i,FC.length-1)]}" opacity="${i?0.85:0.55}"/>`});
+ const k0=R.rows[0]&&R.rows[0].kcells;if(k0&&k0.length){let d="";for(const c of k0)d+=`M${(X(c[0])-gs/2).toFixed(1)} ${(Y(c[1])-gs/2).toFixed(1)}h${gs.toFixed(2)}v${gs.toFixed(2)}h-${gs.toFixed(2)}z`;o+=`<defs><pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="#777"/></pattern></defs><path d="${d}" fill="url(#hp)" opacity=".6"/>`}
  for(const e of R.E){if(!e.jibun)continue;const mx=(e.a[0]+e.b[0])/2,my=(e.a[1]+e.b[1])/2;const cx=site.poly.reduce((s,p)=>s+p[0],0)/site.poly.length,cy=site.poly.reduce((s,p)=>s+p[1],0)/site.poly.length;const dx=mx-cx,dy=my-cy,L=Math.hypot(dx,dy)||1;
   o+=`<text x="${X(mx+dx/L*2.2)}" y="${Y(my+dy/L*2.2)}" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="${e.road?"var(--red)":"var(--mute)"}">${esc(e.jibun)}</text>`}
  o+=`<g transform="translate(${W-28},34)"><path d="M0 -20 L7 4 L0 -2 L-7 4 Z" fill="var(--ink)"/><text y="20" font-size="13" text-anchor="middle" fill="var(--ink)">N</text></g>`;
  const sb=5;o+=`<g transform="translate(14,${Hh-14})"><line x1="0" x2="${sb*k}" stroke="var(--ink)" stroke-width="2"/><text x="${sb*k+6}" y="4" font-size="12" fill="var(--mute)">5m</text></g>`;
  svg.innerHTML=o;
- $("legend").innerHTML=R.rows.map((f,i)=>`<span><i style="background:${FC[Math.min(i,FC.length-1)]}"></i>${f.i+1}층 바닥 ${f1(f.foot)}㎡</span>`).join("")+`<span><i style="background:var(--road)"></i>도로</span>`;
+ $("legend").innerHTML=R.rows.map((f,i)=>`<span><i style="background:${FC[Math.min(i,FC.length-1)]}"></i>${f.i+1}층 바닥 ${f1(f.plan)}㎡${f.car?" + 필로티 주차 "+f1(f.car)+"㎡":""}</span>`).join("")+(R.rows[0]&&R.rows[0].car?`<span><i style="background:repeating-linear-gradient(45deg,#888 0 2px,transparent 2px 5px)"></i>필로티 주차</span>`:"")+`<span><i style="background:var(--road)"></i>도로</span>`;
 }
 function drawSect(){
  const svg=$("sect"),W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!R)return;
  const sy=site.poly.map(p=>p[1]),D=Math.min(Math.max(...R.fl[0].cells.map(c=>c[2]),5),Math.max(...sy)-Math.min(...sy)+2),Ht=Math.max(R.rows.length?R.rows[R.rows.length-1].top:10,12)+3;
  const ml=36,mb=26,kx=(W-ml-14)/D,k=(Hh-mb-24)/Ht,X=d=>ml+d*kx,Y=h=>Hh-mb-h*k;
  let o=`<line x1="${X(0)}" x2="${X(D)}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)"/>`;
- R.rows.forEach((f,i)=>{const b=f.top-f.h;const n0=f.pcells.length?Math.min(...f.pcells.map(c=>c[2])):f.nd;o+=`<rect x="${X(n0)}" y="${Y(f.top)}" width="${Math.max(0,X(D)-X(n0))}" height="${f.h*k}" fill="${FC[Math.min(i,FC.length-1)]}" stroke="var(--paper)"/>`;if(f.h*k>13)o+=`<text x="${X(D)-6}" y="${Y(b+f.h/2)}" font-size="12" text-anchor="end" dominant-baseline="middle" fill="${i>2?"#fff":"#17181a"}">${f.i+1}F</text>`});
+ R.rows.forEach((f,i)=>{const b=f.top-f.h;const n0=f.thr-R.s.w;o+=`<rect x="${X(n0)}" y="${Y(f.top)}" width="${Math.max(0,X(D)-X(n0))}" height="${f.h*k}" fill="${FC[Math.min(i,FC.length-1)]}" stroke="var(--paper)"/>`;if(f.h*k>13)o+=`<text x="${X(D)-6}" y="${Y(b+f.h/2)}" font-size="12" text-anchor="end" dominant-baseline="middle" fill="${i>2?"#fff":"#17181a"}">${f.i+1}F</text>`});
  if(R.z.sun){const pts=[[1.5,0],[1.5,10],[5,10],[Math.min(D,Ht/2),Math.min(D,Ht/2)*2]];o+=`<polyline points="${pts.map(p=>X(p[0])+","+Y(p[1])).join(" ")}" fill="none" stroke="var(--red)" stroke-width="2"/><text x="${ml}" y="14" font-size="12" fill="var(--red)">— 정북일조 한계선 (가로·세로 축척 다름)</text>`}
  for(let h=0;h<=Ht;h+=5)o+=`<text x="${ml-6}" y="${Y(h)}" font-size="11" text-anchor="end" dominant-baseline="middle" fill="var(--mute)">${h}m</text>`;
  o+=`<text x="${X(0)}" y="${Hh-6}" font-size="11" fill="var(--mute)">← 북측 경계</text><text x="${X(D)}" y="${Hh-6}" font-size="11" text-anchor="end" fill="var(--mute)">남측 →</text>`;
@@ -294,11 +302,11 @@ function render(){
  $("tLand").innerHTML=`<tr><th>항목</th><th>내용</th></tr>`+[["소재지",site.addr],["PNU",site.pnu||"–"],["지번·지목",site.jibun||"–"],["용도지역",site.zone],["대지면적",`${f1(r.A)}㎡${r.s.area>0?" (직접 입력)":" (도형 면적)"}`],["접한 경계",r.E.map(e=>`${e.jibun||"미확인"} ${f1(e.len)}m`).join(", ")]].map(a=>`<tr><td>${a[0]}</td><td>${esc(a[1])}</td></tr>`).join("");
  const pr=r.pk;$("tPark").innerHTML=`<tr><th>용도</th><th>기준</th><th class="n">산정</th><th class="n">대수</th></tr><tr><td>${esc(u.name)}</td><td>${esc(pr.rule)}</td><td class="n">${u.unit?r.s.hh+"세대":f1(r.tot)+"㎡ → "+(Math.round(pr.raw*100)/100)}</td><td class="n"><b>${r.n}대</b></td></tr>`;
  $("parkNote").textContent=(r.s.pk==="piloti"?`1층 필로티 주차 ${r.n}대 × ${r.s.pkA}㎡ = ${f1(r.n*r.s.pkA)}㎡를 1층 면적에서 뺐습니다(용적률 산정 제외, 건폐율에는 포함). `:r.s.pk==="outdoor"?`옥외 주차 소요 ${f1(r.n*r.s.pkA)}㎡ / 남는 공지 약 ${f1(r.open)}㎡ — ${r.n*r.s.pkA<=r.open?"면적상 가능":"부족, 배치 재검토"}. `:"")+"소수점 0.5 이상은 1대로 올리고, 1대 미만이면 0대로 봅니다(주차장법 시행령 별표1 비고).";
- $("tFloor").innerHTML=`<tr><th>층</th><th class="n">층고</th><th class="n">높이</th><th class="n">북측 이격</th><th class="n">일조상 가능</th><th class="n">주차 공제</th><th class="n">계획 면적</th><th class="n">평</th><th class="n">누계</th><th class="n">누계(평)</th><th class="n">용적률 누계</th></tr>`+r.rows.map(f=>`<tr><td>${f.i+1}F</td><td class="n">${f1(f.h)}m</td><td class="n">${f1(f.Hc)}m</td><td class="n">${r.z.sun?f1(f.nd)+"m":"–"}</td><td class="n">${f1(f.can)}㎡</td><td class="n">${f.car?f1(f.car)+"㎡":"–"}</td><td class="n"><b>${f1(f.plan)}㎡</b></td><td class="n"><b>${py(f.plan)}</b></td><td class="n">${f1(f.cum)}㎡</td><td class="n">${py(f.cum)}</td><td class="n">${f1(f.cum/r.A*100)}%</td></tr>`).join("")+`<tr><td><b>계</b></td><td></td><td></td><td></td><td></td><td></td><td class="n"><b>${f1(r.tot)}㎡</b></td><td class="n"><b>${py(r.tot)}</b></td><td></td><td></td><td class="n"><b>${f1(r.tot/r.A*100)}%</b></td></tr>`;
+ $("tFloor").innerHTML=`<tr><th>층</th><th class="n">층고</th><th class="n">높이</th><th class="n">북측 이격</th><th class="n">일조상 가능(중심선)</th><th class="n">필로티 주차</th><th class="n">바닥면적(중심선)</th><th class="n">평</th><th class="n">누계</th><th class="n">누계(평)</th><th class="n">용적률 누계</th></tr>`+r.rows.map(f=>`<tr><td>${f.i+1}F</td><td class="n">${f1(f.h)}m</td><td class="n">${f1(f.Hc)}m</td><td class="n">${r.z.sun?f1(f.nd)+"m":"–"}</td><td class="n">${f1(f.can)}㎡</td><td class="n">${f.car?f1(f.car)+"㎡":"–"}</td><td class="n"><b>${f1(f.plan)}㎡</b></td><td class="n"><b>${py(f.plan)}</b></td><td class="n">${f1(f.cum)}㎡</td><td class="n">${py(f.cum)}</td><td class="n">${f1(f.cum/r.A*100)}%</td></tr>`).join("")+`<tr><td><b>계</b></td><td></td><td></td><td></td><td></td><td></td><td class="n"><b>${f1(r.tot)}㎡</b></td><td class="n"><b>${py(r.tot)}</b></td><td></td><td></td><td class="n"><b>${f1(r.tot/r.A*100)}%</b></td></tr>`;
  const ba=Math.max(0,...r.rows.map(f=>f.plan+f.car));
  $("tRatio").innerHTML=`<tr><th>항목</th><th class="n">면적</th><th class="n">평</th><th class="n">계획</th><th class="n">한도</th><th class="n">여유</th></tr>`+[["대지면적",r.A,null,null,null],["건축면적 · 건폐율",ba,ba/r.A*100,r.bcr,r.BCR-ba],["연면적(용적률 산정) · 용적률",r.tot,r.tot/r.A*100,r.far,r.FAR-r.tot]].map(a=>`<tr><td>${a[0]}</td><td class="n">${f1(a[1])}㎡</td><td class="n">${py(a[1])}</td><td class="n">${a[2]==null?"–":"<b>"+f1(a[2])+"%</b>"}</td><td class="n">${a[3]==null?"–":a[3]+"%"}</td><td class="n">${a[4]==null?"–":f1(a[4])+"㎡"}</td></tr>`).join("");
  const stop=r.rows.length<r.fl.length?(r.tot>=r.FAR-1?"용적률 한도에 닿아 여기서 멈춥니다.":"다음 층은 일조 또는 이격 때문에 남는 면적이 거의 없습니다."):"설정한 최대 층수까지 계산했습니다.";
- $("floorNote").textContent=`1평 = 3.3058㎡로 환산했습니다. 건축면적은 주차 필로티를 포함한 가장 큰 층 바닥면적으로 봅니다. 각 층 계획 면적은 건폐율 한도 ${f1(r.BCR)}㎡와 일조·이격으로 남는 면적 중 작은 값입니다. ${stop} 높이는 지표면 기준이며 대지와 인접지의 지반이 같다고 봅니다. 계산 격자 약 ${Math.round(r.g*100)}cm만큼의 오차가 있습니다.`;
+ $("floorNote").textContent=`면적은 벽체 중심선 기준이고, 이격거리(정북일조·인접대지·도로)는 외벽 마감면에서 재므로 중심선을 ${Math.round(r.s.w*1000)}mm 더 안쪽으로 둡니다. 1평 = 3.3058㎡로 환산했습니다. 건축면적은 주차 필로티를 포함한 가장 큰 층 바닥면적으로 봅니다. 각 층 계획 면적은 건폐율 한도 ${f1(r.BCR)}㎡와 일조·이격으로 남는 면적 중 작은 값입니다. ${stop} 높이는 지표면 기준이며 대지와 인접지의 지반이 같다고 봅니다. 계산 격자 약 ${Math.round(r.g*100)}cm만큼의 오차가 있습니다.`;
  const zN=encodeURIComponent,law=(t,p)=>`<a href="${LAW}${p}">${t}</a>`;
  const rows=[
   ["건폐율",law("국토계획법 제77조","법령/국토의계획및이용에관한법률/제77조")+", "+law("시행령 제84조","법령/국토의계획및이용에관한법률시행령/제84조")+(r.busan?", "+law("부산시 도시계획 조례 제49조","자치법규/부산광역시도시계획조례"):""),`법정 상한 ${r.z.nb}%${r.busan&&r.z.bb!=null?` → 조례 ${r.z.bb}%`:""}`,`${f1(r.BCR)}㎡`],
@@ -331,16 +339,19 @@ function makeDXF(){
  for(const e of r.E){const mx=(e.a[0]+e.b[0])/2,my=(e.a[1]+e.b[1])/2;let ang=Math.atan2(e.b[1]-e.a[1],e.b[0]-e.a[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
   const cx=xs.reduce((s,v)=>s+v,0)/xs.length,cy=ys.reduce((s,v)=>s+v,0)/ys.length,dx=mx-cx,dy=my-cy,l=Math.hypot(dx,dy)||1;
   tx("A-DIM",mx-dx/l*.7,my-dy/l*.7,.3,f1(e.len)+"m",ang,1);if(e.jibun)tx("A-NEIGH",mx+dx/l*1.8,my+dy/l*1.8,.4,e.jibun,ang,1)}
- const grp=[];for(const f of r.rows){const g0=grp[grp.length-1];if(g0&&g0.cells.length===f.pcells.length)g0.fl.push(f);else grp.push({cells:f.pcells,fl:[f]})}
+ const grp=[];for(const f of r.rows){const g0=grp[grp.length-1];if(g0&&g0.cells.length===f.pcells.length&&Math.abs(g0.thr-f.thr)<1e-9)g0.fl.push(f);else grp.push({cells:f.pcells,thr:f.thr,oc:f.ocells,fl:[f]})}
  const lim=[];for(const f of r.rows){if(f.can-f.foot>1&&!lim.some(q=>Math.abs(q.can-f.can)<.01))lim.push(f)}
- for(const f of lim){const o=fit(outline(f.cells,r.g),f.can);if(o.length<3)continue;pl("A-LIMIT",o,true);const lo=o.reduce((a,b)=>b[0]<a[0]?b:a);tx("A-LIMIT",lo[0]+.2,lo[1]-.5,.25,`(참고) ${f.i+1}F 일조·이격상 최대 ${f1(f.can)}㎡`,0)}
- grp.forEach((G,gi)=>{const a0=G.fl[0],a1=G.fl[G.fl.length-1];const o=fit(outline(G.cells,r.g),Math.max(...G.fl.map(f=>f.plan+f.car)));if(o.length<3)return;const nm=a0.i===a1.i?`${a0.i+1}F`:`${a0.i+1}F~${a1.i+1}F`;const lay="A-FLR-"+(a0.i+1)+"F";pl(lay,o,true);const ar=area(o);const top=o.reduce((a,b)=>b[1]>a[1]?b:a);
-  const pk=a0.i===0&&a0.car?` (근생 ${f1(a0.plan)} + 주차 ${f1(a0.car)})`:"";tx(lay,top[0]-.2,top[1]-.55-gi*0,.3,`${nm} 바닥 ${f1(ar)}㎡ / ${py(ar)}${pk}`,0,3)});
+ for(const f of lim){const c=f.cells;const o=fit(outline(c,r.g),c.length*r.g*r.g);if(o.length<3)continue;pl("A-LIMIT",o,true);const lo=o.reduce((a,b)=>b[0]<a[0]?b:a);tx("A-LIMIT",lo[0]+.2,lo[1]-.5,.25,`(참고) ${f.i+1}F 일조·이격상 최대(중심선) ${f1(f.can)}㎡`,0)}
+ grp.forEach((G,gi)=>{const o=fit(outline(G.cells,r.g),Math.max(...G.fl.map(f=>f.plan+f.car)));if(o.length<3)return;const a0=G.fl[0];const lay=a0.car&&G.fl[1]?"A-FLR-"+(G.fl[1].i+1)+"F":"A-FLR-"+(a0.i+1)+"F";pl(lay,o,true);
+  const ow=outline(G.oc,r.g);if(ow.length>2)pl("A-WALL",ow,true);
+  const top=o.reduce((a,b)=>b[1]>a[1]?b:a);G.fl.forEach((f,k)=>{const t=f.car?`${f.i+1}F 건축면적 ${f1(f.plan+f.car)}㎡ = 바닥(근생) ${f1(f.plan)}㎡ / ${py(f.plan)} + 필로티 주차 ${f1(f.car)}㎡`:`${f.i+1}F 바닥면적 ${f1(f.plan)}㎡ / ${py(f.plan)}`;tx(lay,top[0]-.3,top[1]-.6-k*.45,.3,t,0,3)});
+  for(const f of G.fl){if(!f.kcells||!f.kcells.length)continue;if(f.bcells&&f.bcells.length){const bo=fit(outline(f.bcells,r.g),f.plan);pl("A-FLR-1F",bo,true);const bt=bo.reduce((a,b)=>b[0]<a[0]?b:a);tx("A-FLR-1F",bt[0]+.4,bt[1]-.6,.3,`1F 바닥(근생) ${f1(f.plan)}㎡ / ${py(f.plan)}`,0)}const pk=fit(outline(f.kcells,r.g),f.car);pl("A-PARK",pk,true);const c=pk.reduce((a,b)=>[a[0]+b[0]/pk.length,a[1]+b[1]/pk.length],[0,0]);tx("A-PARK",c[0],c[1],.3,`필로티 주차 ${f1(f.car)}㎡ (${r.n}대)`,0,1)}});
+ tx("A-WALL",X1+1,Y0-1.2,.25,`외벽 마감선 = 중심선 + ${Math.round(r.s.w*1000)}mm (이격거리는 이 선에서 잰 값)`,0);
  const nx=X1+3,ny=Y1;pl("A-TEXT",[[nx,ny-2],[nx+.6,ny-2.6],[nx,ny],[nx-.6,ny-2.6]],true);tx("A-TEXT",nx,ny+.5,.5,"N",0,1);
  // 단면도
  const ox=X1+8,D=Math.min(Math.max(...r.fl[0].cells.map(c=>c[2]),5),Y1-Y0+2),Hmax=r.rows.length?r.rows[r.rows.length-1].top:10;
  pl("A-SEC",[[ox-1,0],[ox+D+1,0]],false);
- r.rows.forEach(f=>{const b=f.top-f.h,x0=ox+(f.pcells.length?Math.min(...f.pcells.map(c=>c[2])):f.nd);pl("A-SEC",[[x0,b],[ox+D,b],[ox+D,f.top],[x0,f.top]],true);tx("A-SEC",ox+D-.3,b+f.h/2,.35,`${f.i+1}F`,0,3)});
+ r.rows.forEach(f=>{const b=f.top-f.h,x0=ox+f.thr-r.s.w;pl("A-SEC",[[x0,b],[ox+D,b],[ox+D,f.top],[x0,f.top]],true);tx("A-SEC",ox+D-.3,b+f.h/2,.35,`${f.i+1}F`,0,3)});
  if(r.z.sun){const e=Math.max(Hmax+2,12);pl("A-SUN",[[ox+1.5,0],[ox+1.5,10],[ox+5,10],[ox+e/2,e]],false);tx("A-SUN",ox+1.7,10.3,.3,"정북일조 사선 (10m 이하 1.5m, 초과 H/2)",0)}
  pl("A-SEC",[[ox,0],[ox,-0.6]],false);tx("A-SEC",ox,-1.2,.3,"북측 대지경계선",0,1);tx("A-TEXT",ox,Math.max(Hmax,12)+3,.6,"정북방향 단면 (1:1, 단위 m)",0);
  // 면적표
@@ -350,7 +361,7 @@ function makeDXF(){
  ty-=.3;tl("층    층고    높이    북측이격    계획면적    평    누계");
  for(const f of r.rows)tl(`${f.i+1}F    ${f1(f.h)}m    ${f1(f.Hc)}m    ${r.z.sun?f1(f.nd)+"m":"-"}    ${f1(f.plan)}㎡${f.car?" (주차 "+f1(f.car)+"㎡ 별도)":""}    ${py(f.plan)}    ${f1(f.cum)}㎡`);
  tl("※ 개략 검토도. 대지 형상·법규 적용은 실측과 관계기관 확인 필요.",.3);
- const LAY=[["A-LOT",7],["A-NEIGH",8],["A-ROAD",9],["A-SUN",1],["A-SEC",7],["A-DIM",3],["A-TEXT",7]].concat([["A-LIMIT",252]]).concat(r.rows.map((f,i)=>["A-FLR-"+(f.i+1)+"F",[5,4,140,150,170,6,30,40][i%8]]));
+ const LAY=[["A-LOT",7],["A-NEIGH",8],["A-ROAD",9],["A-SUN",1],["A-SEC",7],["A-DIM",3],["A-TEXT",7]].concat([["A-LIMIT",252],["A-WALL",8],["A-PARK",2]]).concat(r.rows.map((f,i)=>["A-FLR-"+(f.i+1)+"F",[5,4,140,150,170,6,30,40][i%8]]));
  out.push(0,"SECTION",2,"HEADER",9,"$ACADVER",1,"AC1009",9,"$DWGCODEPAGE",3,"ANSI_949",9,"$INSUNITS",70,4,0,"ENDSEC",0,"SECTION",2,"TABLES",0,"TABLE",2,"LTYPE",70,1,0,"LTYPE",2,"CONTINUOUS",70,0,3,"Solid line",72,65,73,0,40,"0.0",0,"ENDTAB",0,"TABLE",2,"LAYER",70,LAY.length);
  for(const[n,c]of LAY)out.push(0,"LAYER",2,n,70,0,62,c,6,"CONTINUOUS");
  out.push(0,"ENDTAB",0,"ENDSEC",0,"SECTION",2,"ENTITIES",...ent,0,"ENDSEC",0,"EOF");
@@ -407,7 +418,7 @@ $("mGo").addEventListener("click",()=>{
 /* ---------- 저장·이벤트 ---------- */
 $("kKey").value=store.get("vwKey")||"";$("kDom").value=store.get("vwDom")||"";
 $("kSave").addEventListener("click",()=>{store.set("vwKey",$("kKey").value.trim());store.set("vwDom",$("kDom").value.trim());say("인증키를 이 브라우저에 저장했습니다.")});
-const SET=["sF1","sTy","sMax","sMin","sList","sPar","sSide","sRoad","sPk","sPkA","sHh","sArea","sDitch","use"];
+const SET=["sF1","sTy","sMax","sMin","sW","sList","sPar","sSide","sRoad","sPk","sPkA","sHh","sArea","sDitch","use"];
 for(const id of SET){const v=store.get("set_"+id);if(v!=null){if($(id).type==="checkbox")$(id).checked=v==="1";else $(id).value=v}
  $(id).addEventListener("input",()=>{store.set("set_"+id,$(id).type==="checkbox"?($(id).checked?"1":"0"):$(id).value);render()})}
 if(!/github\.io$/.test(location.hostname))$("away").hidden=false;

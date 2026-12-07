@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대지 주변 20m 지적도 DXF</title>
+<style>
+  body{font-family:"Malgun Gothic",sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#222}
+  h1{font-size:20px;margin-bottom:4px}
+  .sub{color:#666;font-size:13px;margin-bottom:20px}
+  label{display:block;font-size:13px;color:#444;margin:12px 0 4px}
+  input{width:100%;box-sizing:border-box;padding:10px;font-size:15px;border:1px solid #bbb;border-radius:6px}
+  .row{display:flex;gap:10px}.row>div{flex:1}
+  button{margin-top:16px;padding:12px 18px;font-size:15px;border:0;border-radius:6px;background:#1f5fbf;color:#fff;cursor:pointer}
+  button:disabled{background:#999}
+  details{margin-top:14px;font-size:13px}
+  #log{margin-top:18px;white-space:pre-wrap;font-size:13px;background:#f5f5f5;border-radius:6px;padding:12px;min-height:40px}
+  canvas{margin-top:14px;width:100%;border:1px solid #ddd;border-radius:6px;background:#fff}
+  .err{color:#b00020}
+</style>
+</head>
+<body>
+<h1>대지 주변 20m 지적도 → DXF</h1>
+<div class="sub">브이월드 연속지적도 · 좌표계 GRS80 동부원점(EPSG:5187, 부산·경남) · 단위 m</div>
+
+<label>대지 지번</label>
+<input id="addr" placeholder="부산광역시 사하구 신평동 238" value="부산광역시 사하구 신평동 238">
+<div class="row">
+  <div><label>검토 반경 (m)</label><input id="radius" type="number" value="20"></div>
+  <div><label>좌표계</label>
+    <input id="crs" value="5187" title="5185 서부 / 5186 중부 / 5187 동부 / 5188 동해">
+  </div>
+</div>
+
+<details>
+  <summary>브이월드 인증키 설정 (처음 한 번)</summary>
+  <label>인증키</label>
+  <input id="key" placeholder="브이월드에서 발급받은 인증키">
+  <label>인증키에 등록한 서비스 URL</label>
+  <input id="domain" placeholder="예: http://localhost" value="http://localhost">
+  <div style="color:#666;margin-top:6px">이 컴퓨터에 저장되어 다음부터는 다시 넣지 않아도 됩니다.</div>
+</details>
+
+<button id="go">DXF 만들기</button>
+<div id="log"></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const LS = { get(k){ try{return localStorage.getItem(k)}catch(e){return null} },
+             set(k,v){ try{localStorage.setItem(k,v)}catch(e){} } };
+if (location.protocol.startsWith("http")) $("domain").value = location.origin;
+["key","domain","crs"].forEach(k => { const v = LS.get("jj_"+k); if (v) $(k).value = v; });
+
+function log(msg, isErr){
+  const d = document.createElement("div");
+  d.textContent = msg; if (isErr) d.className = "err";
+  $("log").appendChild(d);
+}
+
+/* ---------- JSONP ---------- */
+let jsonpSeq = 0;
+function jsonp(url, params){
+  return new Promise((resolve, reject) => {
+    const cb = "__vw" + (++jsonpSeq) + "_" + Date.now();
+    const qs = Object.entries({...params, callback: cb})
+      .map(([k,v]) => encodeURIComponent(k) + "=" + encodeURIComponent(v)).join("&");
+    const s = document.createElement("script");
+    const t = setTimeout(() => { cleanup(); reject(new Error("응답 시간 초과")); }, 20000);
+    function cleanup(){ clearTimeout(t); delete window[cb]; s.remove(); }
+    window[cb] = data => { cleanup(); resolve(data); };
+    s.onerror = () => { cleanup(); reject(new Error("브이월드 접속 실패")); };
+    s.src = url + "?" + qs;
+    document.head.appendChild(s);
+  });
+}
+
+function vwError(resp){
+  const r = resp && resp.response;
+  if (!r) return "알 수 없는 응답";
+  if (r.status === "OK") return null;
+  if (r.status === "NOT_FOUND") return "결과 없음";
+  return (r.error && (r.error.text || r.error.code)) || r.status;
+}
+
+async function geocode(address, key, domain){
+  const resp = await jsonp("https://api.vworld.kr/req/address", {
+    service:"address", request:"getcoord", version:"2.0", crs:"epsg:4326",
+    address, refine:"true", simple:"false", format:"json", type:"parcel", key, domain });
+  const e = vwError(resp); if (e) throw new Error("지번 좌표 찾기: " + e);
+  const p = resp.response.result.point;
+  return [parseFloat(p.x), parseFloat(p.y)];
+}
+
+async function getParcels(geomFilter, key, domain){
+  const out = [];
+  for (let page = 1; page <= 10; page++){
+    const resp = await jsonp("https://api.vworld.kr/req/data", {
+      service:"data", request:"GetFeature", data:"LP_PA_CBND_BUBUN", version:"2.0",
+      key, domain, geomFilter, format:"json", size:"1000", page:String(page),
+      geometry:"true", attribute:"true", crs:"EPSG:4326" });
+    const e = vwError(resp);
+    if (e === "결과 없음") break;
+    if (e) throw new Error("지적도 받기: " + e);
+    out.push(...resp.response.result.featureCollection.features);
+    const pg = resp.response.page;
+    if (!pg || +pg.current >= +pg.total) break;
+  }
+  return out;
+}
+
+/* ---------- 좌표 변환: GRS80 횡메르카토르 ---------- */
+const ZONES = {
+  "5185":{lon0:125,x0:200000,y0:600000}, "5186":{lon0:127,x0:200000,y0:600000},
+  "5187":{lon0:129,x0:200000,y0:600000}, "5188":{lon0:131,x0:200000,y0:600000}
+};
+function makeTM(code){
+  const z = ZONES[code]; if (!z) throw new Error("좌표계는 5185~5188 중 하나여야 합니다");
+  const a = 6378137, f = 1/298.257222101, k0 = 1;
+  const e2 = f*(2-f), ep2 = e2/(1-e2);
+  const rad = Math.PI/180, lat0 = 38*rad, lon0 = z.lon0*rad;
+  const M = phi => a*((1-e2/4-3*e2*e2/64-5*e2*e2*e2/256)*phi
+      -(3*e2/8+3*e2*e2/32+45*e2*e2*e2/1024)*Math.sin(2*phi)
+      +(15*e2*e2/256+45*e2*e2*e2/1024)*Math.sin(4*phi)
+      -(35*e2*e2*e2/3072)*Math.sin(6*phi));
+  const M0 = M(lat0);
+  return (lon, lat) => {
+    const phi = lat*rad, lam = lon*rad;
+    const N = a/Math.sqrt(1-e2*Math.sin(phi)**2);
+    const T = Math.tan(phi)**2, C = ep2*Math.cos(phi)**2;
+    const A = (lam-lon0)*Math.cos(phi);
+    const x = z.x0 + k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep2)*A**5/120);
+    const y = z.y0 + k0*(M(phi)-M0+N*Math.tan(phi)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24
+              +(61-58*T+T*T+600*C-330*ep2)*A**6/720));
+    return [x, y];
+  };
+}
+
+/* ---------- 기하 ---------- */
+function ringsOf(geom){
+  if (geom.type === "Polygon") return geom.coordinates;
+  if (geom.type === "MultiPolygon") return geom.coordinates.flat();
+  return [];
+}
+function segDist(p, a, b){
+  const dx=b[0]-a[0], dy=b[1]-a[1], L=dx*dx+dy*dy;
+  let t = L ? ((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L : 0; t=Math.max(0,Math.min(1,t));
+  return Math.hypot(p[0]-a[0]-t*dx, p[1]-a[1]-t*dy);
+}
+function inRing(p, r){
+  let c=false;
+  for (let i=0,j=r.length-1;i<r.length;j=i++){
+    if ((r[i][1]>p[1])!==(r[j][1]>p[1]) &&
+        p[0] < (r[j][0]-r[i][0])*(p[1]-r[i][1])/(r[j][1]-r[i][1])+r[i][0]) c=!c;
+  }
+  return c;
+}
+function ringDist(A, B){
+  if (A.some(p=>inRing(p,B)) || B.some(p=>inRing(p,A))) return 0;
+  let d = Infinity;
+  for (const p of A) for (let i=0;i<B.length-1;i++) d=Math.min(d,segDist(p,B[i],B[i+1]));
+  for (const p of B) for (let i=0;i<A.length-1;i++) d=Math.min(d,segDist(p,A[i],A[i+1]));
+  return d;
+}
+function polyDist(R1, R2){
+  let d = Infinity;
+  for (const a of R1) for (const b of R2) d = Math.min(d, ringDist(a,b));
+  return d;
+}
+function convexHull(pts){
+  const P = pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for (const p of P){ while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0) lo.pop(); lo.push(p); }
+  for (const p of P.reverse()){ while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0) up.pop(); up.push(p); }
+  lo.pop(); up.pop(); return lo.concat(up); // 반시계 방향
+}
+function offsetHull(hull, r){
+  const out=[], n=hull.length;
+  for (let i=0;i<n;i++){
+    const p=hull[i], prev=hull[(i-1+n)%n], next=hull[(i+1)%n];
+    const a1=Math.atan2(-(p[0]-prev[0]), p[1]-prev[1]);   // 이전 변의 바깥 법선
+    let a2=Math.atan2(-(next[0]-p[0]), next[1]-p[1]);     // 다음 변의 바깥 법선
+    while (a2 < a1) a2 += 2*Math.PI;
+    const steps=Math.max(1,Math.ceil((a2-a1)/(Math.PI/18)));
+    for (let s=0;s<=steps;s++){ const t=a1+(a2-a1)*s/steps; out.push([p[0]+r*Math.cos(t), p[1]+r*Math.sin(t)]); }
+  }
+  return out;
+}
+function centroid(ring){
+  let A=0,cx=0,cy=0;
+  for (let i=0;i<ring.length-1;i++){
+    const [x0,y0]=ring[i],[x1,y1]=ring[i+1],c=x0*y1-x1*y0; A+=c; cx+=(x0+x1)*c; cy+=(y0+y1)*c;
+  }
+  if (Math.abs(A)<1e-9) return ring[0];
+  return [cx/(3*A), cy/(3*A)];
+}
+function area(ring){ let A=0; for(let i=0;i<ring.length-1;i++) A+=ring[i][0]*ring[i+1][1]-ring[i+1][0]*ring[i][1]; return Math.abs(A)/2; }
+
+/* ---------- DXF (R12, 한글은 \U+ 표기) ---------- */
+function dxfStr(s){
+  return Array.from(String(s)).map(ch=>{ const c=ch.codePointAt(0);
+    return c<128 ? ch : "\\U+"+c.toString(16).toUpperCase().padStart(4,"0"); }).join("");
+}
+function buildDXF(items){
+  const L=[]; const g=(c,v)=>{L.push(String(c));L.push(String(v));};
+  const layers=[["대지",1],["인접필지",7],["도로",2],["지번",3],["검토범위",4]];
+  const LN={"대지":"SITE","인접필지":"PARCEL","도로":"ROAD","지번":"JIBUN","검토범위":"BUFFER"};
+  g(0,"SECTION");g(2,"HEADER");g(9,"$ACADVER");g(1,"AC1009");g(9,"$DWGCODEPAGE");g(3,"ANSI_949");g(0,"ENDSEC");
+  g(0,"SECTION");g(2,"TABLES");
+  g(0,"TABLE");g(2,"LTYPE");g(70,2);
+  g(0,"LTYPE");g(2,"CONTINUOUS");g(70,0);g(3,"Solid line");g(72,65);g(73,0);g(40,0);
+  g(0,"LTYPE");g(2,"DASHED");g(70,0);g(3,"__ __ __");g(72,65);g(73,2);g(40,1.5);g(49,1.0);g(49,-0.5);
+  g(0,"ENDTAB");
+  g(0,"TABLE");g(2,"LAYER");g(70,layers.length+1);
+  g(0,"LAYER");g(2,"0");g(70,0);g(62,7);g(6,"CONTINUOUS");
+  for (const [n,c] of layers){ g(0,"LAYER");g(2,LN[n]);g(70,0);g(62,c);g(6,n==="검토범위"?"DASHED":"CONTINUOUS"); }
+  g(0,"ENDTAB");
+  g(0,"TABLE");g(2,"STYLE");g(70,1);
+  g(0,"STYLE");g(2,"KOR");g(70,0);g(40,0);g(41,1);g(50,0);g(71,0);g(42,1);g(3,"malgun.ttf");g(4,"");
+  g(0,"ENDTAB");
+  g(0,"ENDSEC");
+  g(0,"SECTION");g(2,"ENTITIES");
+  for (const it of items){
+    if (it.type==="poly"){
+      g(0,"POLYLINE");g(8,LN[it.layer]);g(66,1);g(10,0);g(20,0);g(30,0);g(70,1);
+      const pts = it.pts.slice(); const a=pts[0], b=pts[pts.length-1];
+      if (pts.length>1 && a[0]===b[0] && a[1]===b[1]) pts.pop();
+      for (const p of pts){ g(0,"VERTEX");g(8,LN[it.layer]);g(10,p[0].toFixed(4));g(20,p[1].toFixed(4));g(30,0); }
+      g(0,"SEQEND");g(8,LN[it.layer]);
+    } else if (it.type==="text"){
+      g(0,"TEXT");g(8,LN[it.layer]);g(10,it.p[0].toFixed(4));g(20,it.p[1].toFixed(4));g(30,0);
+      g(40,it.h);g(1,dxfStr(it.text));g(7,"KOR");g(72,1);g(11,it.p[0].toFixed(4));g(21,it.p[1].toFixed(4));g(31,0);g(73,2);
+    }
+  }
+  g(0,"ENDSEC");g(0,"EOF");
+  return L.join("\r\n")+"\r\n";
+}
+
+/* ---------- 미리보기 ---------- */
+function preview(items){
+  const cv=$("cv"), ctx=cv.getContext("2d");
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const all=items.filter(i=>i.type==="poly").flatMap(i=>i.pts);
+  const xs=all.map(p=>p[0]), ys=all.map(p=>p[1]);
+  const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const s=Math.min((cv.width-40)/(maxx-minx),(cv.height-40)/(maxy-miny));
+  const T=p=>[20+(p[0]-minx)*s, cv.height-20-(p[1]-miny)*s];
+  const col={"대지":"#d00","인접필지":"#444","도로":"#c90","검토범위":"#08a"};
+  for (const it of items){
+    if (it.type==="poly"){
+      ctx.beginPath(); it.pts.forEach((p,i)=>{const q=T(p); i?ctx.lineTo(...q):ctx.moveTo(...q);}); ctx.closePath();
+      ctx.strokeStyle=col[it.layer]||"#444"; ctx.lineWidth=it.layer==="대지"?3:1;
+      ctx.setLineDash(it.layer==="검토범위"?[10,6]:[]); ctx.stroke();
+      if (it.layer==="대지"){ ctx.fillStyle="rgba(220,0,0,.08)"; ctx.fill(); }
+    } else { const q=T(it.p); ctx.fillStyle="#060"; ctx.font="20px Malgun Gothic"; ctx.textAlign="center"; ctx.fillText(it.text,q[0],q[1]+7); }
+  }
+  ctx.setLineDash([]);
+}
+
+/* ---------- 실행 ---------- */
+$("go").onclick = async () => {
+  $("log").innerHTML=""; $("go").disabled=true;
+  try{
+    const key=$("key").value.trim(), domain=$("domain").value.trim(), crs=$("crs").value.trim();
+    const address=$("addr").value.trim(), R=parseFloat($("radius").value)||20;
+    if (!key) throw new Error("'브이월드 인증키 설정'을 열고 인증키를 넣어 주세요.");
+    LS.set("jj_key",key); LS.set("jj_domain",domain); LS.set("jj_crs",crs);
+    const tm = makeTM(crs);
+
+    log("① 지번 위치 찾는 중…");
+    const [lon,lat] = await geocode(address, key, domain);
+
+    log("② 대지 경계 받는 중…");
+    const hit = await getParcels(`POINT(${lon} ${lat})`, key, domain);
+    if (!hit.length) throw new Error("해당 위치의 필지를 찾지 못했습니다.");
+    const site = hit[0];
+    const siteRings = ringsOf(site.geometry).map(r=>r.map(p=>tm(p[0],p[1])));
+    const sitePts = siteRings.flat();
+
+    log("③ 주변 필지 받는 중…");
+    const sx=sitePts.map(p=>p[0]), sy=sitePts.map(p=>p[1]);
+    // 대지 범위 + 반경 + 여유 → 경위도 상자
+    const pad = R + 15;
+    const mlat = 1/111320, mlon = 1/(111320*Math.cos(lat*Math.PI/180));
+    const geoPts = ringsOf(site.geometry).flat();
+    const glon=geoPts.map(p=>p[0]), glat=geoPts.map(p=>p[1]);
+    const box = `BOX(${Math.min(...glon)-pad*mlon},${Math.min(...glat)-pad*mlat},${Math.max(...glon)+pad*mlon},${Math.max(...glat)+pad*mlat})`;
+    const near = await getParcels(box, key, domain);
+
+    const items = [];
+    const sitePnu = site.properties.pnu;
+    let cntNear=0, cntRoad=0;
+    for (const f of near){
+      if (f.properties.pnu === sitePnu) continue;
+      const rings = ringsOf(f.geometry).map(r=>r.map(p=>tm(p[0],p[1])));
+      if (polyDist(siteRings, rings) > R) continue;
+      const jb = f.properties.jibun || "";
+      const isRoad = /도$/.test(jb.trim());
+      isRoad ? cntRoad++ : cntNear++;
+      for (const r of rings) items.push({type:"poly", layer:isRoad?"도로":"인접필지", pts:r});
+      const big = rings.reduce((a,b)=>area(a)>=area(b)?a:b);
+      items.push({type:"text", layer:"지번", p:centroid(big), h:1.2, text:jb});
+    }
+    for (const r of siteRings) items.push({type:"poly", layer:"대지", pts:r});
+    const bigSite = siteRings.reduce((a,b)=>area(a)>=area(b)?a:b);
+    items.push({type:"text", layer:"지번", p:centroid(bigSite), h:1.8, text:site.properties.jibun||""});
+    const off = offsetHull(convexHull(sitePts), R); off.push(off[0]);
+    items.push({type:"poly", layer:"검토범위", pts:off});
+
+    const dxf = buildDXF(items);
+    const name = (site.properties.addr || address).replace(/[\\/:*?"<>|]/g,"").replace(/\s+/g,"_") + `_주변${R}m.dxf`;
+    const url = URL.createObjectURL(new Blob([dxf],{type:"application/dxf"}));
+    const a = document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 5000);
+
+    preview(items);
+    log(`④ 완료: ${site.properties.addr||address} (${site.properties.jibun})`);
+    log(`   대지 면적(지적도 기준) 약 ${siteRings.reduce((s,r)=>s+area(r),0).toFixed(1)}㎡ · 인접필지 ${cntNear}필 · 도로 ${cntRoad}필`);
+    log(`   저장: 다운로드 폴더 → ${name}`);
+  } catch(e){
+    log("오류: " + e.message, true);
+    if (/key|인증|INCORRECT|domain/i.test(e.message))
+      log("인증키 설정의 '서비스 URL'을 브이월드 인증키 관리에 등록된 주소와 똑같이 맞춰 주세요.", true);
+  } finally { $("go").disabled=false; }
+};
+</script>
+</body>
+</html>

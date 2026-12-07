@@ -195,7 +195,9 @@
 
   function deadlineBlock(x) {
     // 일반 입찰: 참가자격등록 마감 + 입찰서 마감 (둘 다 나라장터 원본)
-    return `<dl class="meta dl2">
+    const warn = !x._close
+      ? `<p class="warnline">⚠ 나라장터에 입찰(제안서) 마감일 정보가 없습니다${/협상/.test(x.award || '') ? ' (협상에 의한 계약)' : ''}. 반드시 공고 원문에서 제출 마감일을 확인하세요.</p>` : '';
+    return warn + `<dl class="meta dl2">
       <div class="key"><dt>참가자격 등록마감</dt><dd>${dateCell(x._qual)}</dd></div>
       <div class="key"><dt>입찰서 제출마감</dt><dd>${dateCell(x._close)}</dd></div>
       <div><dt>${x.price ? '추정가격' : '배정예산'}</dt><dd>${money(x._amount)}</dd></div>

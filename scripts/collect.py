@@ -451,6 +451,13 @@ def run(now=None, client=None, sclient=None, notify=None, log=print):
         by_no[no] = rec
         log(f"  + [{','.join(cats)}|{rec['region']}|{'/'.join(rec['checks']) or '확인필요'}] {title}")
 
+    # 제외 기준이 바뀌었을 수 있으니 저장된 공고도 다시 거름
+    for no in list(by_no):
+        rec = by_no[no]
+        if not classify(rec.get("title", ""), cfg, str(rec.get("license", "")).startswith("건축사사무소(4817)")):
+            log(f"  - 제외 기준으로 정리: {rec.get('title', '')[:40]}")
+            del by_no[no]
+
     # 저장된 모든 진행 중 공고를 나라장터 원본으로 재확인 (마감일 변경·정정·취소)
     refresh_official(client, by_no, now, today, {x["no"] for x in new_items}, log)
 

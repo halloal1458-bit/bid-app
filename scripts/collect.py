@@ -339,8 +339,8 @@ def refresh_official(client, by_no, now, today, skip, log=print):
         if rec["no"] in skip or rec.get("cancelled"):
             continue
         last = max([d for d in (parse_dt(rec.get(k, "")) for k in ("close", "open", "rgstClose", "qualClose")) if d] or [now])
-        if last < now - timedelta(days=2):
-            continue  # 이미 끝난 공고
+        if last < now - timedelta(days=14):
+            continue  # 2주 넘게 지난 공고만 건너뜀 (마감 연장·재공고도 잡기 위해 넉넉히)
         try:
             rows, _ = client.call("getBidPblancListInfoServc", {"inqryDiv": "2", "bidNtceNo": rec["no"],
                                                                 "numOfRows": "20", "pageNo": "1"})

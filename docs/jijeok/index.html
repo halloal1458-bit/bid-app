@@ -321,7 +321,7 @@ $("go").onclick = async () => {
     log(`   대지 면적(지적도 기준) 약 ${siteRings.reduce((s,r)=>s+area(r),0).toFixed(1)}㎡ · 인접필지 ${cntNear}필 · 도로 ${cntRoad}필`);
     log(`   저장: 다운로드 폴더 → ${name}`);
   } catch(e){
-    if (e.message === "NOKEY"){ log("아래 칸에 브이월드 인증키를 넣고 다시 눌러 주세요.", true); return; }
+    if (e.message === "NOKEY"){ log("위의 인증키 칸에 브이월드 인증키를 넣고 다시 눌러 주세요.", true); return; }
     log("오류: " + e.message, true);
     if (/key|INCORRECT|domain|인증키/i.test(e.message))
       log("인증키 설정의 '서비스 URL'을 브이월드 인증키 관리에 등록된 주소와 똑같이 맞춰 주세요.", true);

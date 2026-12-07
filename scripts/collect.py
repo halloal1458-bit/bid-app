@@ -320,7 +320,9 @@ def build_record(it, cats, q, pinfo):
         "close": g(it, "bidClseDt"), "open": g(it, "opengDt"),
         "price": int(to_num(g(it, "presmptPrce"))), "budget": int(to_num(g(it, "asignBdgtAmt"))),
         "method": g(it, "cntrctCnclsMthdNm"), "award": g(it, "sucsfbidMthdNm"),
-        "url": g(it, "bidNtceDtlUrl", "bidNtceUrl"), **pinfo,
+        "url": g(it, "bidNtceDtlUrl", "bidNtceUrl"),
+        "rgstClose": g(it, "cmmnSpldmdAgrmntClseDt"),  # 설계공모: 나라장터 '참가등록마감일시'
+        **pinfo,
     }
 
 
@@ -355,7 +357,12 @@ def run(now=None, client=None, sclient=None, notify=True, log=print):
         if not cats:
             continue
         cand += 1
-        if (old and old["ord"] == ord_) or k in checked:
+        if old and old["ord"] == ord_:
+            for fld, key_ in (("rgstClose", "cmmnSpldmdAgrmntClseDt"), ("open", "opengDt"), ("close", "bidClseDt")):
+                if g(it, key_):
+                    old[fld] = g(it, key_)
+            continue
+        if k in checked:
             continue
         q = qualify(client, no, ord_, it, no in arch_nos, cfg, home, log)
         if q is None:
@@ -378,6 +385,18 @@ def run(now=None, client=None, sclient=None, notify=True, log=print):
             new_items.append(rec)
         by_no[no] = rec
         log(f"  + [{','.join(cats)}|{rec['region']}|{'/'.join(rec['checks']) or '확인필요'}] {title}")
+
+    # 설계공모: 나라장터 공식 참가등록마감일시를 아직 못 받은 공고는 공고번호로 한 번 조회
+    for rec in by_no.values():
+        if rec.get("compe") and "rgstClose" not in rec and not rec.get("cancelled"):
+            try:
+                rows, _ = client.call("getBidPblancListInfoServc", {"inqryDiv": "2", "bidNtceNo": rec["no"],
+                                                                    "numOfRows": "10", "pageNo": "1"})
+                row = next((r for r in rows if str(r.get("bidNtceOrd", "")) == rec.get("ord", "000")), rows[0] if rows else {})
+                rec["rgstClose"] = g(row, "cmmnSpldmdAgrmntClseDt")
+                rec["open"] = g(row, "opengDt") or rec.get("open", "")
+            except ApiError as e:
+                log(f"  ! 공모 일정 조회 실패 {rec['no']}: {e}")
 
     # 진행 중인데 기초금액이 아직 없는 공고는 다시 확인
     for rec in by_no.values():

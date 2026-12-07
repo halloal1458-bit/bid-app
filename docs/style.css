@@ -98,3 +98,4 @@ select{border:1px solid var(--line);background:var(--card);color:var(--ink);bord
 body.pc .top,body.pc .nav,body.pc .summary,body.pc .controls,body.pc .foot{max-width:1320px}
 body.pc .list{max-width:1320px;display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));align-items:start}
 body.pc .summary{grid-template-columns:repeat(3,minmax(0,260px))}
+.src{font-size:10px;font-weight:700;color:var(--warn);border:1px solid currentColor;border-radius:4px;padding:0 3px;margin-left:2px}

@@ -52,7 +52,8 @@
     x._amount = x.price || x.budget || 0;
     x._compe = x.compe || /공모/.test(x.title || '');
     const s = x.schedule || {};
-    x._reg = parse(s['참가등록']); x._sub = parse(s['작품제출']);
+    x._regOfficial = !!parse(x.rgstClose);
+    x._reg = parse(x.rgstClose) || parse(s['참가등록']); x._sub = parse(s['작품제출']);
     // 설계공모에서 '다음 마감' = 아직 안 지난 일정 중 가장 빠른 것
     const next = [[x._reg, '참가등록'], [x._sub, '작품제출'], [x._close, '입찰마감']]
       .filter(([d]) => d && dday(d) >= 0).sort((a, b) => a[0] - b[0])[0];
@@ -158,13 +159,19 @@
   }
   function scheduleBlock(x) {
     if (APP.mode !== 'compe') return '';
-    const rows = [['참가등록', x._reg], ['작품제출', x._sub], ['입찰마감', x._close]];
     const s = x.schedule || {};
-    ['질의', '심사', '발표'].forEach((k) => s[k] && rows.push([k, parse(s[k])]));
-    const known = rows.filter(([, d]) => d);
-    const body = known.map(([k, d]) => { const n = dday(d); return `<div><dt>${k}</dt><dd><span class="dday ${dcls(n)}">${dtxt(n)}</span> ${md(d)}</dd></div>`; }).join('');
-    const miss = !x._reg && !x._sub ? '<p class="note">참가등록·작품제출 날짜를 공고문에서 찾지 못했습니다. 원문에서 확인하세요.</p>' : '';
-    return `<dl class="meta sched">${body}</dl>${miss}`;
+    // [이름, 날짜, 출처] — 나라장터 값이 공식, 공고문 값은 글에서 읽어낸 추정
+    const rows = [
+      ['참가등록 마감', x._reg, x._regOfficial ? '나라장터' : '공고문'],
+      ['작품제출', x._sub, '공고문'],
+      ['개찰', x._open, '나라장터'],
+      ['질의', parse(s['질의']), '공고문'],
+      ['당선 발표', parse(s['발표']), '공고문'],
+    ].filter(([, d]) => d);
+    const body = rows.map(([k, d, src]) => { const n = dday(d); const t = d.getHours() || d.getMinutes() ? ` ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '';
+      return `<div><dt>${k}${src === '공고문' ? ' <span class="src">공고문</span>' : ''}</dt><dd><span class="dday ${dcls(n)}">${dtxt(n)}</span> ${md(d)}${t}</dd></div>`; }).join('');
+    const doc = rows.some((r) => r[2] === '공고문') ? '<p class="note">‘공고문’ 표시 날짜는 첨부 공고문에서 자동으로 읽은 값이라 틀릴 수 있습니다. 원문에서 꼭 확인하세요.</p>' : '';
+    return `<dl class="meta sched">${body}</dl>${doc}`;
   }
   function resultBlock(x) {
     const r = x.result; if (!r) return '';

@@ -13,4 +13,4 @@ jobs:
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY || secrets.G2B_API_KEY }}
           PYTHONUNBUFFERED: '1'
-        run: python3 scripts/diag_compe.py
+        run: python3 scripts/diagnose.py

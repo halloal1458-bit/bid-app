@@ -75,7 +75,7 @@ pre,.scroll{overflow-x:auto}
       <div class="fig" id="planFig"><svg id="plan" role="img" aria-label="대지 배치도와 층별 건축가능 범위"></svg></div>
       <div class="legend" id="legend"></div>
       <div class="fig sec" id="secFig"><svg id="sect" role="img" aria-label="정북 방향 단면 일조 한계선"></svg></div>
-      <div class="row" style="align-items:center"><button type="button" id="dxfBtn">캐드 도면(DXF) 내려받기</button><span class="mute" id="dxfMsg">배치도·단면도·면적표, 단위 mm</span></div>
+      <div class="row" style="align-items:center"><button type="button" id="dxfBtn">캐드 파일로 만들기</button><span class="mute" id="dxfMsg">화면과 같은 배치도·단면도·면적표를 DXF(단위 mm)로 내려받습니다</span></div>
     </div>
     <div class="big">
       <div class="kp red"><b id="kGfa">–</b><span id="kGfaS">용적률 산정 연면적</span></div>
@@ -259,6 +259,7 @@ function compute(){
    const by=cand.slice().sort((p,q)=>((p[0]-ax)*dx+(p[1]-ay)*dy)-((q[0]-ax)*dx+(q[1]-ay)*dy));const kk=new Set(by.slice(0,k).map(c=>c[3]));f.kcells=f.pcells.filter(c=>kk.has(c[3]));f.bcells=f.pcells.filter(c=>!kk.has(c[3]))}}
  const open=A-Math.min(BCR,fl[0]?fl[0].can:0);
  R={s,z,A,bcr,far,BCR,FAR,E,g,fl,...res,open,busan};
+ R.geo=buildGeo(R);
 }
 
 /* ---------- 그리기 ---------- */
@@ -271,15 +272,17 @@ function drawPlan(){
  let o=`<defs><clipPath id="cl"><rect x="${X(x0)}" y="${Y(y1)}" width="${(x1-x0)*k}" height="${(y1-y0)*k}"/></clipPath></defs><g clip-path="url(#cl)">`;
  for(const q of site.nb){const r=kind(q.jibun)==="도";o+=`<polygon points="${P(q.poly)}" fill="${r?"var(--road)":"none"}" stroke="var(--line)" stroke-width="1"/>`}
  o+=`</g><polygon points="${P(site.poly)}" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>`;
- const g=R.g,gs=g*k+.6;
- R.rows.forEach((f,i)=>{let d="";let run=null;const flush=()=>{if(run)d+=`M${(X(run[0])-gs/2).toFixed(1)} ${(Y(run[2])-gs/2).toFixed(1)}h${gs.toFixed(2)}V${(Y(run[1])+gs/2).toFixed(1)}h-${gs.toFixed(2)}z`};for(const c of f.pcells){if(run&&Math.abs(c[0]-run[0])<1e-6&&Math.abs(c[1]-run[2]-g)<g*.5)run[2]=c[1];else{flush();run=[c[0],c[1],c[1]]}}flush();o+=`<path d="${d}" fill="${FC[Math.min(i,FC.length-1)]}" opacity="${i?0.85:0.55}"/>`});
- const k0=R.rows[0]&&R.rows[0].kcells;if(k0&&k0.length){let d="";for(const c of k0)d+=`M${(X(c[0])-gs/2).toFixed(1)} ${(Y(c[1])-gs/2).toFixed(1)}h${gs.toFixed(2)}v${gs.toFixed(2)}h-${gs.toFixed(2)}z`;o+=`<defs><pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="#777"/></pattern></defs><path d="${d}" fill="url(#hp)" opacity=".6"/>`}
+ const GE=R.geo;
+ o+=`<defs><pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="#777"/></pattern></defs>`;
+ for(const L of GE.lim)o+=`<polygon points="${P(L.poly)}" fill="none" stroke="var(--mute)" stroke-dasharray="4 3" stroke-width="1"/>`;
+ GE.grp.forEach((Q,i)=>{const c=FC[Math.min(R.rows.indexOf(Q.fl[Q.fl.length-1]),FC.length-1)];if(Q.wall)o+=`<polygon points="${P(Q.wall)}" fill="none" stroke="${c}" stroke-width="1" stroke-dasharray="2 2"/>`;o+=`<polygon points="${P(Q.poly)}" fill="${c}" fill-opacity="${i?0.8:0.5}" stroke="${c}" stroke-width="1.2"/>`});
+ if(GE.park)o+=`<polygon points="${P(GE.park.poly)}" fill="url(#hp)" stroke="#777" stroke-width="1"/>`;
  for(const e of R.E){if(!e.jibun)continue;const mx=(e.a[0]+e.b[0])/2,my=(e.a[1]+e.b[1])/2;const cx=site.poly.reduce((s,p)=>s+p[0],0)/site.poly.length,cy=site.poly.reduce((s,p)=>s+p[1],0)/site.poly.length;const dx=mx-cx,dy=my-cy,L=Math.hypot(dx,dy)||1;
   o+=`<text x="${X(mx+dx/L*2.2)}" y="${Y(my+dy/L*2.2)}" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="${e.road?"var(--red)":"var(--mute)"}">${esc(e.jibun)}</text>`}
  o+=`<g transform="translate(${W-28},34)"><path d="M0 -20 L7 4 L0 -2 L-7 4 Z" fill="var(--ink)"/><text y="20" font-size="13" text-anchor="middle" fill="var(--ink)">N</text></g>`;
  const sb=5;o+=`<g transform="translate(14,${Hh-14})"><line x1="0" x2="${sb*k}" stroke="var(--ink)" stroke-width="2"/><text x="${sb*k+6}" y="4" font-size="12" fill="var(--mute)">5m</text></g>`;
  svg.innerHTML=o;
- $("legend").innerHTML=R.rows.map((f,i)=>`<span><i style="background:${FC[Math.min(i,FC.length-1)]}"></i>${f.i+1}층 바닥 ${f1(f.plan)}㎡${f.car?" + 필로티 주차 "+f1(f.car)+"㎡":""}</span>`).join("")+(R.rows[0]&&R.rows[0].car?`<span><i style="background:repeating-linear-gradient(45deg,#888 0 2px,transparent 2px 5px)"></i>필로티 주차</span>`:"")+`<span><i style="background:var(--road)"></i>도로</span>`;
+ $("legend").innerHTML=R.rows.map((f,i)=>`<span><i style="background:${FC[Math.min(i,FC.length-1)]}"></i>${f.i+1}층 바닥 ${f1(f.plan)}㎡${f.car?" + 필로티 주차 "+f1(f.car)+"㎡":""}</span>`).join("")+(R.rows[0]&&R.rows[0].car?`<span><i style="background:repeating-linear-gradient(45deg,#888 0 2px,transparent 2px 5px)"></i>필로티 주차</span>`:"")+`<span><i style="border:1px dashed var(--mute);background:none"></i>일조·이격상 최대</span><span><i style="background:var(--road)"></i>도로</span><span>점선: 외벽 마감선(+${Math.round(R.s.w*1000)}mm)</span>`;
 }
 function drawSect(){
  const svg=$("sect"),W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!R)return;
@@ -331,6 +334,13 @@ function outline(cells,g){const cols=new Map();for(const c of cells){const k=Mat
  return dp(lo.concat(hi.reverse()),g*1.5)}
 function fit(p,A){const a=area(p);if(!(a>0)||!(A>0))return p;const k=Math.sqrt(A/a);let cx=0,cy=0;for(const q of p){cx+=q[0];cy+=q[1]}cx/=p.length;cy/=p.length;return p.map(q=>[cx+(q[0]-cx)*k,cy+(q[1]-cy)*k])}
 function dp(p,t){if(p.length<4)return p;const keep=new Uint8Array(p.length);keep[0]=keep[p.length-1]=1;const st=[[0,p.length-1]];while(st.length){const[a,b]=st.pop();let m=-1,md=0;for(let i=a+1;i<b;i++){const d=segd(p[i][0],p[i][1],p[a],p[b]);if(d>md){md=d;m=i}}if(md>t){keep[m]=1;st.push([a,m],[m,b])}}return p.filter((_,i)=>keep[i])}
+
+function buildGeo(r){const g=r.g,G={lim:[],grp:[],base:null,park:null};
+ const grp=[];for(const f of r.rows){const g0=grp[grp.length-1];if(g0&&g0.cells.length===f.pcells.length&&Math.abs(g0.thr-f.thr)<1e-9)g0.fl.push(f);else grp.push({cells:f.pcells,thr:f.thr,oc:f.ocells,fl:[f]})}
+ const seen=[];for(const f of r.rows){if(f.can-f.foot>1&&!seen.some(q=>Math.abs(q-f.can)<.01)){seen.push(f.can);const o=fit(outline(f.cells,g),f.can);if(o.length>2)G.lim.push({poly:o,f})}}
+ for(const P of grp){const o=fit(outline(P.cells,g),Math.max(...P.fl.map(f=>f.plan+f.car)));if(o.length<3)continue;const a0=P.fl[0];const lay=a0.car&&P.fl[1]?"A-FLR-"+(P.fl[1].i+1)+"F":"A-FLR-"+(a0.i+1)+"F";const w=outline(P.oc,g);G.grp.push({poly:o,wall:w.length>2?w:null,fl:P.fl,lay})}
+ const f0=r.rows[0];if(f0&&f0.kcells&&f0.kcells.length){G.park={poly:fit(outline(f0.kcells,g),f0.car),f:f0};if(f0.bcells&&f0.bcells.length)G.base={poly:fit(outline(f0.bcells,g),f0.plan),f:f0}}
+ return G}
 function makeDXF(){
  const r=R,M=1000,out=[],ent=[];const T=s=>String(s).replace(/[^\x20-\x7e]/g,c=>"\\U+"+c.codePointAt(0).toString(16).toUpperCase().padStart(4,"0"));
  const put=(...kv)=>{for(let i=0;i<kv.length;i+=2)ent.push(kv[i],kv[i+1])};
@@ -343,13 +353,12 @@ function makeDXF(){
  for(const e of r.E){const mx=(e.a[0]+e.b[0])/2,my=(e.a[1]+e.b[1])/2;let ang=Math.atan2(e.b[1]-e.a[1],e.b[0]-e.a[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
   const cx=xs.reduce((s,v)=>s+v,0)/xs.length,cy=ys.reduce((s,v)=>s+v,0)/ys.length,dx=mx-cx,dy=my-cy,l=Math.hypot(dx,dy)||1;
   tx("A-DIM",mx-dx/l*.7,my-dy/l*.7,.3,f1(e.len)+"m",ang,1);if(e.jibun)tx("A-NEIGH",mx+dx/l*1.8,my+dy/l*1.8,.4,e.jibun,ang,1)}
- const grp=[];for(const f of r.rows){const g0=grp[grp.length-1];if(g0&&g0.cells.length===f.pcells.length&&Math.abs(g0.thr-f.thr)<1e-9)g0.fl.push(f);else grp.push({cells:f.pcells,thr:f.thr,oc:f.ocells,fl:[f]})}
- const lim=[];for(const f of r.rows){if(f.can-f.foot>1&&!lim.some(q=>Math.abs(q.can-f.can)<.01))lim.push(f)}
- for(const f of lim){const c=f.cells;const o=fit(outline(c,r.g),c.length*r.g*r.g);if(o.length<3)continue;pl("A-LIMIT",o,true);const lo=o.reduce((a,b)=>b[0]<a[0]?b:a);tx("A-LIMIT",lo[0]+.2,lo[1]-.5,.25,`(참고) ${f.i+1}F 일조·이격상 최대(중심선) ${f1(f.can)}㎡`,0)}
- grp.forEach((G,gi)=>{const o=fit(outline(G.cells,r.g),Math.max(...G.fl.map(f=>f.plan+f.car)));if(o.length<3)return;const a0=G.fl[0];const lay=a0.car&&G.fl[1]?"A-FLR-"+(G.fl[1].i+1)+"F":"A-FLR-"+(a0.i+1)+"F";pl(lay,o,true);
-  const ow=outline(G.oc,r.g);if(ow.length>2)pl("A-WALL",ow,true);
-  const top=o.reduce((a,b)=>b[1]>a[1]?b:a);G.fl.forEach((f,k)=>{const t=f.car?`${f.i+1}F 건축면적 ${f1(f.plan+f.car)}㎡ = 바닥(근생) ${f1(f.plan)}㎡ / ${py(f.plan)} + 필로티 주차 ${f1(f.car)}㎡`:`${f.i+1}F 바닥면적 ${f1(f.plan)}㎡ / ${py(f.plan)}`;tx(lay,top[0]-.3,top[1]-.6-k*.45,.3,t,0,3)});
-  for(const f of G.fl){if(!f.kcells||!f.kcells.length)continue;if(f.bcells&&f.bcells.length){const bo=fit(outline(f.bcells,r.g),f.plan);pl("A-FLR-1F",bo,true);const bt=bo.reduce((a,b)=>b[0]<a[0]?b:a);tx("A-FLR-1F",bt[0]+.4,bt[1]-.6,.3,`1F 바닥(근생) ${f1(f.plan)}㎡ / ${py(f.plan)}`,0)}const pk=fit(outline(f.kcells,r.g),f.car);pl("A-PARK",pk,true);const c=pk.reduce((a,b)=>[a[0]+b[0]/pk.length,a[1]+b[1]/pk.length],[0,0]);tx("A-PARK",c[0],c[1],.3,`필로티 주차 ${f1(f.car)}㎡ (${r.n}대)`,0,1)}});
+ const G=r.geo;
+ for(const L of G.lim){pl("A-LIMIT",L.poly,true);const lo=L.poly.reduce((a,b)=>b[0]<a[0]?b:a);tx("A-LIMIT",lo[0]+.2,lo[1]-.5,.25,`(참고) ${L.f.i+1}F 일조·이격상 최대(중심선) ${f1(L.f.can)}㎡`,0)}
+ for(const P of G.grp){pl(P.lay,P.poly,true);if(P.wall)pl("A-WALL",P.wall,true);const top=P.poly.reduce((a,b)=>b[1]>a[1]?b:a);
+  P.fl.forEach((f,k)=>{const t=f.car?`${f.i+1}F 건축면적 ${f1(f.plan+f.car)}㎡ = 바닥(근생) ${f1(f.plan)}㎡ / ${py(f.plan)} + 필로티 주차 ${f1(f.car)}㎡`:`${f.i+1}F 바닥면적 ${f1(f.plan)}㎡ / ${py(f.plan)}`;tx(P.lay,top[0]-.3,top[1]-.6-k*.45,.3,t,0,3)})}
+ if(G.base){pl("A-FLR-1F",G.base.poly,true);const bt=G.base.poly.reduce((a,b)=>b[0]<a[0]?b:a);tx("A-FLR-1F",bt[0]+.4,bt[1]-.6,.3,`1F 바닥(근생) ${f1(G.base.f.plan)}㎡ / ${py(G.base.f.plan)}`,0)}
+ if(G.park){pl("A-PARK",G.park.poly,true);const c=G.park.poly.reduce((a,b)=>[a[0]+b[0]/G.park.poly.length,a[1]+b[1]/G.park.poly.length],[0,0]);tx("A-PARK",c[0],c[1],.3,`필로티 주차 ${f1(G.park.f.car)}㎡ (${r.n}대)`,0,1)}
  tx("A-WALL",X1+1,Y0-1.2,.25,`외벽 마감선 = 중심선 + ${Math.round(r.s.w*1000)}mm (이격거리는 이 선에서 잰 값)`,0);
  const nx=X1+3,ny=Y1;pl("A-TEXT",[[nx,ny-2],[nx+.6,ny-2.6],[nx,ny],[nx-.6,ny-2.6]],true);tx("A-TEXT",nx,ny+.5,.5,"N",0,1);
  // 단면도
@@ -371,9 +380,18 @@ function makeDXF(){
  out.push(0,"ENDTAB",0,"ENDSEC",0,"SECTION",2,"ENTITIES",...ent,0,"ENDSEC",0,"EOF");
  let t="";for(let i=0;i<out.length;i+=2)t+=String(out[i]).padStart(3," ")+"\r\n"+out[i+1]+"\r\n";return t}
 window.__makeDXF=makeDXF;
-$("dxfBtn").addEventListener("click",()=>{try{const t=makeDXF();const nm=(site.addr||"대지").replace(/[^\w가-힣\-]+/g,"_")+"_규모검토.dxf";
- if(!/github\.io$/.test(location.hostname)){$("dxfMsg").innerHTML=`이 Claude 화면에서는 파일 내려받기가 막혀 있습니다. <a href="${HOME}" target="_blank" rel="noopener">GitHub 주소에서 열기 ↗</a>`;return}
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"application/dxf"}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);$("dxfMsg").textContent=nm+" 저장"}catch(e){$("dxfMsg").textContent="DXF 만들기 실패: "+e.message}});
+function crc32(u){let c,t=crc32.t;if(!t){t=crc32.t=new Uint32Array(256);for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=t[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zip1(name,data){const enc=new TextEncoder(),nm=enc.encode(name),crc=crc32(data),L=data.length;const h=new Uint8Array(30+nm.length),d=new DataView(h.buffer);
+ d.setUint32(0,0x04034b50,1);d.setUint16(4,20,1);d.setUint16(6,0x0800,1);d.setUint32(14,crc,1);d.setUint32(18,L,1);d.setUint32(22,L,1);d.setUint16(26,nm.length,1);h.set(nm,30);
+ const c=new Uint8Array(46+nm.length),e=new DataView(c.buffer);e.setUint32(0,0x02014b50,1);e.setUint16(4,20,1);e.setUint16(6,20,1);e.setUint16(8,0x0800,1);e.setUint32(16,crc,1);e.setUint32(20,L,1);e.setUint32(24,L,1);e.setUint16(28,nm.length,1);c.set(nm,46);
+ const z=new Uint8Array(22),f=new DataView(z.buffer);f.setUint32(0,0x06054b50,1);f.setUint16(8,1,1);f.setUint16(10,1,1);f.setUint32(12,c.length,1);f.setUint32(16,h.length+L,1);
+ const out=new Uint8Array(h.length+L+c.length+z.length);out.set(h,0);out.set(data,h.length);out.set(c,h.length+L);out.set(z,h.length+L+c.length);return out}
+let DL=null;try{window.claude&&window.claude.use&&window.claude.use("downloads").then(d=>{DL=d}).catch(()=>{})}catch(e){}
+$("dxfBtn").addEventListener("click",async()=>{const m=$("dxfMsg");try{const t=makeDXF();const base=(site.addr||"대지").replace(/[^\w가-힣\-]+/g,"_")+"_규모검토";
+ if(/github\.io$/.test(location.hostname)||!DL){if(!/github\.io$/.test(location.hostname)&&!DL){m.innerHTML=`이 화면에서는 내려받기가 안 됩니다. <a href="${HOME}" target="_blank" rel="noopener">GitHub 주소에서 열기 ↗</a>`;return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"application/dxf"}));a.download=base+".dxf";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);m.textContent=base+".dxf 저장";return}
+ const z=zip1(base+".dxf",new TextEncoder().encode(t));await DL.save({filename:base+".zip",data:z});m.textContent=base+".zip 저장 — 압축을 풀면 DXF 파일이 있습니다"}
+ catch(e){m.textContent=e&&e.code==="declined"?"내려받기를 취소했습니다.":"캐드 파일 만들기 실패: "+(e&&e.message||e)}});
 /* ---------- 브이월드 자동조회 ---------- */
 function jsonp(url,p){return new Promise((ok,no)=>{const cb="vw"+Date.now()+Math.floor(Math.random()*1e5);p.callback=cb;const s=document.createElement("script");
  const done=()=>{clearTimeout(t);delete window[cb];s.remove()};const t=setTimeout(()=>{done();no(new Error("응답 없음"))},12000);

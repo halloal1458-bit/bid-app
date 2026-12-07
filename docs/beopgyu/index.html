@@ -75,7 +75,7 @@ pre,.scroll{overflow-x:auto}
       <div class="fig" id="planFig"><svg id="plan" role="img" aria-label="대지 배치도와 층별 건축가능 범위"></svg></div>
       <div class="legend" id="legend"></div>
       <div class="fig sec" id="secFig"><svg id="sect" role="img" aria-label="정북 방향 단면 일조 한계선"></svg></div>
-      <div class="row" style="align-items:center"><button type="button" id="dxfBtn">캐드 파일로 만들기</button><span class="mute" id="dxfMsg">화면과 같은 배치도·단면도·면적표를 DXF(단위 mm)로 내려받습니다</span></div>
+      <div class="row" style="align-items:center"><button type="button" id="dxfBtn">캐드 파일로 만들기</button><span class="mute" id="dxfMsg">(도면 버전 2026-12-07c · 맑은 고딕) 화면과 같은 배치도·단면도·면적표를 DXF(단위 mm)로 내려받습니다</span></div>
     </div>
     <div class="big">
       <div class="kp red"><b id="kGfa">–</b><span id="kGfaS">용적률 산정 연면적</span></div>
@@ -443,6 +443,8 @@ $("kSave").addEventListener("click",()=>{store.set("vwKey",$("kKey").value.trim(
 const SET=["sF1","sTy","sMax","sMin","sW","sPkN","sList","sPar","sSide","sRoad","sPk","sPkA","sHh","sArea","sDitch","use"];
 for(const id of SET){const v=store.get("set_"+id);if(v!=null){if($(id).type==="checkbox")$(id).checked=v==="1";else $(id).value=v}
  $(id).addEventListener("input",()=>{store.set("set_"+id,$(id).type==="checkbox"?($(id).checked?"1":"0"):$(id).value);render()})}
+const APPV="2026-12-07c";
+if(/github\.io$/.test(location.hostname)){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==APPV){let done=null;try{done=sessionStorage.getItem("vreload")}catch(e){}if(done!==j.v){try{sessionStorage.setItem("vreload",j.v)}catch(e){}location.reload()}}}).catch(()=>{})}
 if(!/github\.io$/.test(location.hostname))$("away").hidden=false;
 render();
 }

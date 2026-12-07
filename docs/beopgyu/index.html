@@ -75,7 +75,7 @@ pre,.scroll{overflow-x:auto}
       <div class="fig" id="planFig"><svg id="plan" role="img" aria-label="대지 배치도와 층별 건축가능 범위"></svg></div>
       <div class="legend" id="legend"></div>
       <div class="fig sec" id="secFig"><svg id="sect" role="img" aria-label="정북 방향 단면 일조 한계선"></svg></div>
-      <div class="row" style="align-items:center"><button type="button" id="dxfBtn">캐드 파일로 만들기</button><span class="mute" id="dxfMsg">(도면 버전 2026-12-07c · 맑은 고딕) 화면과 같은 배치도·단면도·면적표를 DXF(단위 mm)로 내려받습니다</span></div>
+      <div class="row" style="align-items:center"><button type="button" id="dxfBtn">캐드 파일로 만들기</button><span class="mute" id="dxfMsg">(도면 버전 2026-12-07d · 맑은 고딕) 화면과 같은 배치도·단면도·면적표를 DXF(단위 mm)로 내려받습니다</span></div>
     </div>
     <div class="big">
       <div class="kp red"><b id="kGfa">–</b><span id="kGfaS">용적률 산정 연면적</span></div>
@@ -367,14 +367,28 @@ function makeDXF(){
  r.rows.forEach(f=>{const b=f.top-f.h,x0=ox+f.thr-r.s.w;pl("A-SEC",[[x0,b],[ox+D,b],[ox+D,f.top],[x0,f.top]],true);tx("A-SEC",ox+D-.3,b+f.h/2,.35,`${f.i+1}F`,0,3)});
  if(r.z.sun){const e=Math.max(Hmax+2,12);pl("A-SUN",[[ox+1.5,0],[ox+1.5,10],[ox+5,10],[ox+e/2,e]],false);tx("A-SUN",ox+1.7,10.3,.3,"정북일조 사선 (10m 이하 1.5m, 초과 H/2)",0)}
  pl("A-SEC",[[ox,0],[ox,-0.6]],false);tx("A-SEC",ox,-1.2,.3,"북측 대지경계선",0,1);tx("A-TEXT",ox,Math.max(Hmax,12)+3,.6,"정북방향 단면 (1:1, 단위 m)",0);
- // 면적표
- let ty=-3;const tl=(s,h)=>{tx("A-TEXT",ox-1,ty,h||.4,s,0);ty-=(h||.4)*1.9};
- tl(`${site.addr}  법규·규모검토`,.7);tl(`용도지역 ${site.zone} / 대지면적 ${f1(r.A)}㎡(${py(r.A)}) / 계획용도 ${r.s.use.name}`);
- const ba=Math.max(0,...r.rows.map(f=>f.plan+f.car));tl(`건축면적 ${f1(ba)}㎡  건폐율 ${f1(ba/r.A*100)}% (한도 ${r.bcr}%)`);tl(`연면적 ${f1(r.tot)}㎡(${py(r.tot)})  용적률 ${f1(r.tot/r.A*100)}% (한도 ${r.far}%)  지상 ${r.rows.length}층  주차 ${r.n}대`);
- ty-=.3;tl("층    층고    높이    북측이격    계획면적    평    누계");
- for(const f of r.rows)tl(`${f.i+1}F    ${f1(f.h)}m    ${f1(f.Hc)}m    ${r.z.sun?f1(f.nd)+"m":"-"}    ${f1(f.plan)}㎡${f.car?" (주차 "+f1(f.car)+"㎡ 별도)":""}    ${py(f.plan)}    ${f1(f.cum)}㎡`);
- tl("※ 개략 검토도. 대지 형상·법규 적용은 실측과 관계기관 확인 필요.",.3);
- const LAY=[["A-LOT",7],["A-NEIGH",8],["A-ROAD",9],["A-SUN",1],["A-SEC",7],["A-DIM",3],["A-TEXT",7]].concat([["A-LIMIT",252],["A-WALL",8],["A-PARK",2]]).concat(r.rows.map((f,i)=>["A-FLR-"+(f.i+1)+"F",[5,4,140,150,170,6,30,40][i%8]]));
+ // 면적표 (캐드 표)
+ const tc=(x,y,h,str,al)=>{put(0,"TEXT",8,"A-TABLE",10,(x*M).toFixed(1),20,(y*M).toFixed(1),30,0,40,(h*M).toFixed(0),1,T(str),50,"0.00",7,"GOTHIC",72,al===0?0:al||1,73,2,11,(x*M).toFixed(1),21,(y*M).toFixed(1),31,0)};
+ const table=(x0,y0,ws,rows,rh,th,head)=>{const W=ws.reduce((a,b)=>a+b,0),Ht=rows.length*rh;
+  pl("A-TABLE",[[x0,y0],[x0+W,y0],[x0+W,y0-Ht],[x0,y0-Ht]],true);
+  for(let i=1;i<rows.length;i++)pl("A-TABLE",[[x0,y0-i*rh],[x0+W,y0-i*rh]],false);
+  let cx=x0;for(let j=0;j<ws.length-1;j++){cx+=ws[j];pl("A-TABLE",[[cx,y0],[cx,y0-Ht]],false)}
+  if(head)pl("A-TABLE",[[x0,y0-rh+.04],[x0+W,y0-rh+.04]],false);
+  rows.forEach((r,i)=>{let x=x0;r.forEach((c,j)=>{const isNum=/^[-\d.,]+(㎡|m|%|평|대)?$/.test(String(c))&&!(head&&i===0);if(isNum)tc(x+ws[j]-.2,y0-i*rh-rh/2,th,c,2);else tc(x+ws[j]/2,y0-i*rh-rh/2,th,c,1);x+=ws[j]})});return y0-Ht};
+ tx("A-TABLE",ox-1,-2.2,.7,`${site.addr}  법규·규모검토`,0);
+ const ba=Math.max(0,...r.rows.map(f=>f.plan+f.car));
+ let ty=table(ox-1,-3.2,[4.2,3.6,3.2,3.4,6.2],[
+  ["항목","면적","평","계획","한도 · 비고"],
+  ["대지면적",f1(r.A)+"㎡",py(r.A),"–",site.zone],
+  ["건축면적 · 건폐율",f1(ba)+"㎡",py(ba),f1(ba/r.A*100)+"%",`${r.bcr}% 이하`],
+  ["연면적 · 용적률",f1(r.tot)+"㎡",py(r.tot),f1(r.tot/r.A*100)+"%",`${r.far}% 이하 (용적률 산정)`],
+  ["규모","–","–",`지상 ${r.rows.length}층`,`최고높이 ${f1(r.rows.length?r.rows[r.rows.length-1].top:0)}m`],
+  ["주차대수","–","–",`${r.n}대`,`${r.s.use.name}`]],.9,.35,true);
+ ty=table(ox-1,ty-1.0,[1.4,1.7,1.9,2.1,3.0,2.8,2.1,3.0,2.6],[
+  ["층","층고","높이","북측이격","바닥면적","필로티주차","평","누계","용적률누계"]].concat(r.rows.map(f=>[`${f.i+1}F`,f1(f.h)+"m",f1(f.Hc)+"m",r.z.sun?f1(f.nd)+"m":"–",f1(f.plan)+"㎡",f.car?f1(f.car)+"㎡":"–",py(f.plan),f1(f.cum)+"㎡",f1(f.cum/r.A*100)+"%"])).concat([["계","","","",f1(r.tot)+"㎡","",py(r.tot),"",f1(r.tot/r.A*100)+"%"]]),.9,.32,true);
+ tx("A-TABLE",ox-1,ty-.8,.28,`※ 면적은 벽체 중심선 기준, 이격거리는 외벽 마감면(중심선 + ${Math.round(r.s.w*1000)}mm) 기준. 1평 = 3.3058㎡.`,0);
+ tx("A-TABLE",ox-1,ty-1.4,.28,"※ 개략 검토도. 대지 형상·법규 적용은 실측과 관계기관 확인 필요.",0);
+ const LAY=[["A-LOT",7],["A-NEIGH",8],["A-ROAD",9],["A-SUN",1],["A-SEC",7],["A-DIM",3],["A-TEXT",7],["A-TABLE",7]].concat([["A-LIMIT",252],["A-WALL",8],["A-PARK",2]]).concat(r.rows.map((f,i)=>["A-FLR-"+(f.i+1)+"F",[5,4,140,150,170,6,30,40][i%8]]));
  out.push(0,"SECTION",2,"HEADER",9,"$ACADVER",1,"AC1009",9,"$DWGCODEPAGE",3,"ANSI_949",9,"$INSUNITS",70,4,0,"ENDSEC",0,"SECTION",2,"TABLES",0,"TABLE",2,"LTYPE",70,1,0,"LTYPE",2,"CONTINUOUS",70,0,3,"Solid line",72,65,73,0,40,"0.0",0,"ENDTAB",0,"TABLE",2,"STYLE",70,2,0,"STYLE",2,"STANDARD",70,0,40,"0.0",41,"1.0",50,"0.0",71,0,42,"2.5",3,"malgun.ttf",4,"",0,"STYLE",2,"GOTHIC",70,0,40,"0.0",41,"1.0",50,"0.0",71,0,42,"2.5",3,"malgun.ttf",4,"",0,"ENDTAB",0,"TABLE",2,"LAYER",70,LAY.length);
  for(const[n,c]of LAY)out.push(0,"LAYER",2,n,70,0,62,c,6,"CONTINUOUS");
  out.push(0,"ENDTAB",0,"ENDSEC",0,"SECTION",2,"ENTITIES",...ent,0,"ENDSEC",0,"EOF");
@@ -443,7 +457,7 @@ $("kSave").addEventListener("click",()=>{store.set("vwKey",$("kKey").value.trim(
 const SET=["sF1","sTy","sMax","sMin","sW","sPkN","sList","sPar","sSide","sRoad","sPk","sPkA","sHh","sArea","sDitch","use"];
 for(const id of SET){const v=store.get("set_"+id);if(v!=null){if($(id).type==="checkbox")$(id).checked=v==="1";else $(id).value=v}
  $(id).addEventListener("input",()=>{store.set("set_"+id,$(id).type==="checkbox"?($(id).checked?"1":"0"):$(id).value);render()})}
-const APPV="2026-12-07c";
+const APPV="2026-12-07d";
 if(/github\.io$/.test(location.hostname)){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==APPV){let done=null;try{done=sessionStorage.getItem("vreload")}catch(e){}if(done!==j.v){try{sessionStorage.setItem("vreload",j.v)}catch(e){}location.reload()}}}).catch(()=>{})}
 if(!/github\.io$/.test(location.hostname))$("away").hidden=false;
 render();

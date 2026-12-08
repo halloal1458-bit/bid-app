@@ -1,10 +1,593 @@
 {
  "app": "입찰전문요원",
- "updated": "2026-12-08 07:38",
- "runDate": "2026-12-08",
- "newCount": 1,
- "historyCount": 5199,
+ "updated": "2026-12-09 07:33",
+ "runDate": "2026-12-09",
+ "newCount": 13,
+ "historyCount": 5864,
  "items": [
+  {
+   "id": "R26BK01889665-000",
+   "no": "R26BK01889665",
+   "ord": "000",
+   "title": "맛뜰무안 먹거리 통합플랫폼 구축사업 건축 설계공모 공고",
+   "org": "전남광주통합특별시 무안군",
+   "demand": "전남광주통합특별시 무안군",
+   "cats": [
+    "설계"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "공고문: 건축사",
+   "checks": [
+    "지역(나라장터)",
+    "면허(공고문)"
+   ],
+   "flags": [],
+   "evidence": "「건축사법」 제7조에 따른 건축사 자격을 소지하고, 같은 법 제23조에 따라 건축사사무소를 등록·개설한 자로서 관계 법령에 결격사유가 없는",
+   "doc": "「맛뜰무안 먹거리 통합플랫폼 구축사업」 건축 설계공모 공고.hwpx",
+   "kind": "등록공고",
+   "posted": "2026-12-08 18:37:23",
+   "close": "",
+   "open": "2027-01-22 18:00:00",
+   "price": 270502727,
+   "budget": 297553000,
+   "method": "수의계약",
+   "award": "설계공모-일반설계공모",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01889665&bidPbancOrd=000",
+   "compe": true,
+   "begin": "",
+   "qualClose": "",
+   "rgstClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "비예가",
+   "range": 2,
+   "schedule": {
+    "참가등록": "2026-12-15",
+    "질의": "2026-12-16",
+    "작품제출": "2027-01-22"
+   },
+   "schedVer": 2,
+   "firstSeen": "2026-12-09",
+   "bid": {
+    "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
+   }
+  },
+  {
+   "id": "R26BK01887238-001",
+   "no": "R26BK01887238",
+   "ord": "001",
+   "title": "[긴급] 건식화재 소화시험장 건립 사업 건축·전기 감리 용역",
+   "org": "호서대학교 산학협력단",
+   "demand": "호서대학교 산학협력단",
+   "cats": [
+    "감리"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "건축사사무소(4817)",
+   "checks": [
+    "지역(나라장터)",
+    "면허(나라장터)"
+   ],
+   "flags": [],
+   "evidence": "",
+   "doc": "",
+   "kind": "변경공고",
+   "posted": "2026-12-08 17:27:29",
+   "close": "2026-12-15 10:00:00",
+   "open": "2026-12-15 11:00:00",
+   "price": 54545455,
+   "budget": 60000000,
+   "method": "일반경쟁",
+   "award": "최저가낙찰제-최저가낙찰자",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01887238&bidPbancOrd=001",
+   "compe": false,
+   "begin": "2026-12-08 18:00:00",
+   "qualClose": "2026-12-14 18:00",
+   "jointClose": "2026-12-14 18:00:00",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "복수예가",
+   "range": 2,
+   "firstSeen": "2026-12-09",
+   "bid": {
+    "none": "기초금액 공개 전 (공개되면 다음 날 아침 계산)"
+   }
+  },
+  {
+   "id": "R26BK01882887-000",
+   "no": "R26BK01882887",
+   "ord": "000",
+   "title": "가평군 노인회관 건립사업 건축공사 상주감리용역(긴급)",
+   "org": "경기도 가평군",
+   "demand": "경기도 가평군",
+   "cats": [
+    "감리"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "건축사사무소(4817)",
+   "checks": [
+    "지역(나라장터)",
+    "면허(나라장터)"
+   ],
+   "flags": [],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-08 16:55:09",
+   "close": "2026-12-14 10:00:00",
+   "open": "2026-12-14 11:00:00",
+   "price": 409490909,
+   "budget": 450440000,
+   "method": "일반경쟁",
+   "award": "적격심사제-추정가격이 5억원 미만 2억원 이상인 P.Q비대상 기술용역의 평가기준",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01882887&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-08 18:00:00",
+   "qualClose": "2026-12-13 18:00",
+   "jointClose": "2026-12-13 18:00:00",
+   "base": 0.0,
+   "lwlt": 86.745,
+   "priceMethod": "복수예가",
+   "range": 2,
+   "firstSeen": "2026-12-09",
+   "bid": {
+    "none": "기초금액 공개 전 (공개되면 다음 날 아침 계산)"
+   }
+  },
+  {
+   "id": "R26BK01888497-000",
+   "no": "R26BK01888497",
+   "ord": "000",
+   "title": "(가야고분) 출토유물보관동 연구공간 확보를 위한 연구실 정비",
+   "org": "국가유산청 국립문화유산연구원 국립가야문화유산연구소",
+   "demand": "국가유산청 국립문화유산연구원 국립가야문화유산연구소",
+   "cats": [
+    "연구"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "",
+   "checks": [
+    "지역(나라장터)"
+   ],
+   "flags": [
+    "자격 직접 확인"
+   ],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-08 15:30:09",
+   "close": "2026-12-08 17:00:00",
+   "open": "2026-12-08 18:00:00",
+   "price": 15000000,
+   "budget": 16500000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01888497&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-08 15:40:00",
+   "qualClose": "2026-12-08 15:35",
+   "jointClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-09",
+   "bid": {
+    "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   }
+  },
+  {
+   "id": "R26BK01882126-000",
+   "no": "R26BK01882126",
+   "ord": "000",
+   "title": "면일초 학교시설 통합개선 감리용역(용역158)",
+   "org": "서울특별시교육청 서울특별시동부교육지원청",
+   "demand": "서울특별시교육청 서울특별시동부교육지원청",
+   "cats": [
+    "감리"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "공고문: 건축사",
+   "checks": [
+    "지역(나라장터)",
+    "면허(공고문)"
+   ],
+   "flags": [],
+   "evidence": "하며, 건축법 시행령 제19조 5항의 규정으로 공사감리업무를 수행하면서 건축사법 제2조 제2호의 규정에 의한 건축사보 중 건축분야의 건축사보 1인 이상을 전체 공사기간 동안, 토목 또는",
+   "doc": "감리용역 수행지침서(면일초 학교시설 통합개선 감리용역).hwp",
+   "kind": "등록공고",
+   "posted": "2026-12-08 14:46:04",
+   "close": "2026-12-08 15:20:00",
+   "open": "2026-12-08 16:20:00",
+   "price": 44252727,
+   "budget": 48678000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01882126&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-08 14:50:00",
+   "qualClose": "2026-12-08 15:20",
+   "jointClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-09",
+   "bid": {
+    "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   }
+  },
+  {
+   "id": "R26BK01882216-000",
+   "no": "R26BK01882216",
+   "ord": "000",
+   "title": "용마중 교사동 내진보강공사 건축감리용역(용역164)",
+   "org": "서울특별시교육청 서울특별시동부교육지원청",
+   "demand": "서울특별시교육청 서울특별시동부교육지원청",
+   "cats": [
+    "감리"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "공고문: 건축사",
+   "checks": [
+    "지역(나라장터)",
+    "면허(공고문)"
+   ],
+   "flags": [],
+   "evidence": "감리업무를 수행함에 있어 일반적으로 적용할 수 있는 기준으로서 건축법, 건축사법 등 관계법령에 따로 정한 사항을 제외하고는 이 기준에 의한다",
+   "doc": "감리용역 과업지침서.hwp",
+   "kind": "등록공고",
+   "posted": "2026-12-08 14:39:23",
+   "close": "2026-12-08 17:00:00",
+   "open": "2026-12-08 18:00:00",
+   "price": 15112727,
+   "budget": 16624000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01882216&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-08 14:40:00",
+   "qualClose": "2026-12-08 15:10",
+   "jointClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-09",
+   "bid": {
+    "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   }
+  },
+  {
+   "id": "R26BK01882208-000",
+   "no": "R26BK01882208",
+   "ord": "000",
+   "title": "서울면목초 체육관 전면보수 건축감리용역(용역161)",
+   "org": "서울특별시교육청 서울특별시동부교육지원청",
+   "demand": "서울특별시교육청 서울특별시동부교육지원청",
+   "cats": [
+    "감리"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "공고문: 건축사",
+   "checks": [
+    "지역(나라장터)",
+    "면허(공고문)"
+   ],
+   "flags": [],
+   "evidence": "감리업무를 수행함에 있어 일반적으로 적용할 수 있는 기준으로서 건축법, 건축사법 등 관계법령에 따로 정한 사항을 제외하고는 이 기준에 의한다",
+   "doc": "감리용역 과업지시서(서울면목초 체육관 전면보수 건축감리용역).hwp",
+   "kind": "등록공고",
+   "posted": "2026-12-08 14:21:32",
+   "close": "2026-12-08 15:00:00",
+   "open": "2026-12-08 16:00:00",
+   "price": 11909091,
+   "budget": 13100000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01882208&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-08 14:30:00",
+   "qualClose": "2026-12-08 15:00",
+   "jointClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-09",
+   "bid": {
+    "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   }
+  },
+  {
+   "id": "R26BK01887262-000",
+   "no": "R26BK01887262",
+   "ord": "000",
+   "title": "약사초 학교공간혁신 다담프로젝트 공사 감리용역(계속비)",
+   "org": "울산광역시교육청 울산광역시강북교육지원청",
+   "demand": "울산광역시교육청 울산광역시강북교육지원청",
+   "cats": [
+    "감리"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "",
+   "checks": [
+    "지역(나라장터)"
+   ],
+   "flags": [
+    "자격 직접 확인"
+   ],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-08 14:03:07",
+   "close": "2026-12-09 10:00:00",
+   "open": "2026-12-09 11:00:00",
+   "price": 4818182,
+   "budget": 5300000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01887262&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-08 14:10:00",
+   "qualClose": "2026-12-08 18:00",
+   "jointClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-09",
+   "bid": {
+    "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   }
+  },
+  {
+   "id": "R26BK01882152-000",
+   "no": "R26BK01882152",
+   "ord": "000",
+   "title": "장안중학교 본관동 및 정보관 내진보강공사 기술감리용역(용역159)",
+   "org": "서울특별시교육청 서울특별시동부교육지원청",
+   "demand": "서울특별시교육청 서울특별시동부교육지원청",
+   "cats": [
+    "감리"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "",
+   "checks": [
+    "지역(나라장터)"
+   ],
+   "flags": [
+    "자격 직접 확인"
+   ],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-08 13:54:10",
+   "close": "2026-12-08 14:30:00",
+   "open": "2026-12-08 15:30:00",
+   "price": 8849091,
+   "budget": 9734000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01882152&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-08 14:00:00",
+   "qualClose": "2026-12-08 14:30",
+   "jointClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-09",
+   "bid": {
+    "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   }
+  },
+  {
+   "id": "R26BK01883305-000",
+   "no": "R26BK01883305",
+   "ord": "000",
+   "title": "동평중 학교공간혁신공사 감리용역(계속비)",
+   "org": "울산광역시교육청 울산광역시강남교육지원청",
+   "demand": "울산광역시교육청 울산광역시강남교육지원청",
+   "cats": [
+    "감리"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "",
+   "checks": [
+    "지역(나라장터)"
+   ],
+   "flags": [
+    "자격 직접 확인"
+   ],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-08 13:52:58",
+   "close": "2026-12-08 15:00:00",
+   "open": "2026-12-08 16:00:00",
+   "price": 4820909,
+   "budget": 5303000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01883305&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-08 14:00:00",
+   "qualClose": "2026-12-08 15:00",
+   "jointClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-09",
+   "bid": {
+    "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   },
+   "result": {
+    "winner": "디오건축사사무소",
+    "amount": 5303000,
+    "rate": 100.0,
+    "bidders": 1,
+    "note": "정상",
+    "plnprc": 5303000
+   }
+  },
+  {
+   "id": "R26BK01887864-000",
+   "no": "R26BK01887864",
+   "ord": "000",
+   "title": "부산영상예술고 등 2교(장림여중) 급식실바닥보수 및 기타공사 감리용역(계속비)",
+   "org": "부산광역시교육청 부산광역시서부교육지원청",
+   "demand": "부산광역시교육청 부산광역시서부교육지원청",
+   "cats": [
+    "감리"
+   ],
+   "region": "부산",
+   "regionNote": "부산광역시",
+   "license": "건축사사무소(4817)",
+   "checks": [
+    "지역(나라장터)",
+    "면허(나라장터)"
+   ],
+   "flags": [],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-08 13:23:11",
+   "close": "2026-12-14 10:00:00",
+   "open": "2026-12-14 11:00:00",
+   "price": 4220000,
+   "budget": 4642000,
+   "method": "수의계약",
+   "award": "소액수의견적-소액수의견적(2인 이상 견적 제출)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01887864&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-08 16:00:00",
+   "qualClose": "2026-12-13 18:00",
+   "jointClose": "",
+   "base": 4642000.0,
+   "lwlt": 90.0,
+   "priceMethod": "복수예가",
+   "range": 3,
+   "firstSeen": "2026-12-09",
+   "bid": {
+    "amount": 4180725,
+    "rate": 100.07,
+    "lwlt": 90.0,
+    "same": 2,
+    "n": 4912,
+    "lwltDefault": false
+   }
+  },
+  {
+   "id": "R26BK01886969-000",
+   "no": "R26BK01886969",
+   "ord": "000",
+   "title": "춘천 호수지방정원 안내센터 외 4동 실시설계용역",
+   "org": "강원특별자치도 춘천시",
+   "demand": "강원특별자치도 춘천시",
+   "cats": [
+    "설계"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "공고문: 건축사",
+   "checks": [
+    "지역(나라장터)",
+    "면허(공고문)"
+   ],
+   "flags": [],
+   "evidence": "4 추가업무 「건축사법」에 의한 기본 업무 외에 아래와 같은 업무도 본 용역에 포함하며 설계용역비에 포함된 것으로 본다",
+   "doc": "과업지시서 춘천 호수지방정원 안내센터 외 4동 실시설계용역.hwpx",
+   "kind": "등록공고",
+   "posted": "2026-12-08 09:48:22",
+   "close": "2026-12-08 10:50:00",
+   "open": "2026-12-08 11:50:00",
+   "price": 49697273,
+   "budget": 54667000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01886969&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-08 09:50:00",
+   "qualClose": "2026-12-08 09:49",
+   "jointClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-09",
+   "bid": {
+    "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   },
+   "result": {
+    "winner": "바른건축사사무소",
+    "amount": 48160000,
+    "rate": 88.009,
+    "bidders": 1,
+    "note": "정상",
+    "plnprc": 54721670
+   }
+  },
+  {
+   "id": "R26BK01886394-000",
+   "no": "R26BK01886394",
+   "ord": "000",
+   "title": "경남 경찰특공대 훈련시설 증축사업 기본 및 실시설계용역",
+   "org": "조달청",
+   "demand": "경찰청 경상남도경찰청",
+   "cats": [
+    "설계"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "건축사사무소(4817)",
+   "checks": [
+    "지역(나라장터)",
+    "면허(나라장터)"
+   ],
+   "flags": [],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-08 09:08:28",
+   "close": "",
+   "open": "2027-01-14 18:00:00",
+   "price": 270231818,
+   "budget": 297255000,
+   "method": "수의계약",
+   "award": "설계공모-제안설계공모",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01886394&bidPbancOrd=000",
+   "compe": true,
+   "begin": "",
+   "qualClose": "",
+   "rgstClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "비예가",
+   "range": 2,
+   "schedule": {
+    "참가등록": "2026-12-14",
+    "질의": "2026-12-16",
+    "작품제출": "2027-01-14"
+   },
+   "schedVer": 2,
+   "firstSeen": "2026-12-09",
+   "bid": {
+    "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
+   }
+  },
   {
    "id": "R26BK01881908-000",
    "no": "R26BK01881908",
@@ -49,7 +632,7 @@
     "rate": 99.68,
     "lwlt": 84.95,
     "same": 15,
-    "n": 4315,
+    "n": 4912,
     "lwltDefault": false
    }
   },
@@ -141,11 +724,11 @@
    "range": 3,
    "firstSeen": "2026-12-07",
    "bid": {
-    "amount": 3196527772,
-    "rate": 100.09,
+    "amount": 3196208407,
+    "rate": 100.08,
     "lwlt": 80.45,
-    "same": 26,
-    "n": 4315,
+    "same": 27,
+    "n": 4912,
     "lwltDefault": false
    }
   },
@@ -692,11 +1275,11 @@
    "range": 2,
    "firstSeen": "2026-12-05",
    "bid": {
-    "amount": 614099804,
-    "rate": 99.97,
+    "amount": 614161232,
+    "rate": 99.98,
     "lwlt": 85.495,
     "same": 8,
-    "n": 884,
+    "n": 952,
     "lwltDefault": false
    },
    "compe": false,
@@ -739,11 +1322,11 @@
    "range": 3,
    "firstSeen": "2026-12-05",
    "bid": {
-    "amount": 8037732,
-    "rate": 100.11,
+    "amount": 8034521,
+    "rate": 100.07,
     "lwlt": 90.0,
-    "same": 1,
-    "n": 4315,
+    "same": 2,
+    "n": 4912,
     "lwltDefault": false
    },
    "compe": false,
@@ -829,11 +1412,11 @@
    "range": 3,
    "firstSeen": "2026-12-05",
    "bid": {
-    "amount": 334243037,
-    "rate": 100.11,
+    "amount": 334109487,
+    "rate": 100.07,
     "lwlt": 84.95,
-    "same": 3,
-    "n": 4315,
+    "same": 4,
+    "n": 4912,
     "lwltDefault": false
    },
    "compe": false,
@@ -1447,11 +2030,11 @@
    "range": 2,
    "firstSeen": "2026-12-05",
    "bid": {
-    "amount": 17592960,
-    "rate": 99.96,
+    "amount": 17596480,
+    "rate": 99.98,
     "lwlt": 88.0,
     "same": 0,
-    "n": 884,
+    "n": 952,
     "lwltDefault": false
    },
    "compe": false,

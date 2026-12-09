@@ -45,7 +45,7 @@ pre,.scroll{overflow-x:auto}
 <header class="top"><div class="band">
   <div class="title"><h1>지번 법규·규모검토</h1><span class="mute">용도지역 → 건폐율·용적률 → 정북일조 층별 면적 → 주차대수</span></div>
   <form class="q" id="qform">
-    <label>지번 주소<input id="addr" placeholder="부산광역시 사하구 신평동 238" autocomplete="off"></label>
+    <label>지번 주소 — 합필은 쉼표로 (예: …신평동 238, 238-1, 239)<input id="addr" placeholder="부산광역시 사하구 신평동 238, 238-1" autocomplete="off"></label>
     <label>계획 용도<select id="use"></select></label>
     <button type="submit" id="go">조회·검토</button>
   </form>
@@ -75,7 +75,7 @@ pre,.scroll{overflow-x:auto}
       <div class="fig" id="planFig"><svg id="plan" role="img" aria-label="대지 배치도와 층별 건축가능 범위"></svg></div>
       <div class="legend" id="legend"></div>
       <div class="fig sec" id="secFig"><svg id="sect" role="img" aria-label="정북 방향 단면 일조 한계선"></svg></div>
-      <div class="row" style="align-items:center"><button type="button" id="dxfBtn">캐드 파일로 만들기</button><span class="mute" id="dxfMsg">(도면 버전 2026-12-07e · 맑은 고딕) 화면과 같은 배치도·단면도·면적표를 DXF(단위 mm)로 내려받습니다</span></div>
+      <div class="row" style="align-items:center"><button type="button" id="dxfBtn">캐드 파일로 만들기</button><span class="mute" id="dxfMsg">(도면 버전 2026-12-09a · 맑은 고딕) 화면과 같은 배치도·단면도·면적표를 DXF(단위 mm)로 내려받습니다</span></div>
     </div>
     <div class="big">
       <div class="kp red"><b id="kGfa">–</b><span id="kGfaS">용적률 산정 연면적</span></div>
@@ -228,10 +228,15 @@ const roundPk=v=>v<1?0:(v-Math.floor(v)>=.5?Math.ceil(v):Math.floor(v));
 /* ---------- 계산 ---------- */
 let R=null;
 function compute(){
- const s=S(),z=ZONES.find(q=>q.name===site.zone)||ZONES[3],busan=site.busan;
+ const zA={};for(const p of(site.parts||[]))zA[p.zone]=(zA[p.zone]||0)+p.area;const zBig=Object.keys(zA).sort((m,n)=>zA[n]-zA[m])[0];
+ const s=S(),z=ZONES.find(q=>q.name===(Object.keys(zA).length>1?zBig:site.zone))||ZONES[3],busan=site.busan;
  const A=s.area>0?s.area:area(site.poly);
- let bcr=busan&&z.bb!=null?z.bb:z.nb,far=busan&&z.bf!=null?z.bf:z.nf;
- if(busan&&z.name==="제2종일반주거지역"&&A>1000)far=200;
+ const lim=(zz)=>{let b0=busan&&zz.bb!=null?zz.bb:zz.nb,f0=busan&&zz.bf!=null?zz.bf:zz.nf;if(busan&&zz.name==="제2종일반주거지역"&&A>1000)f0=200;return[b0,f0]};
+ let[bcr,far]=lim(z);let mix=null;
+ const parts=site.parts||[];const zs=[...new Set(parts.map(p=>p.zone))];
+ if(zs.length>1){const tot=parts.reduce((t,p)=>t+p.area,0)||1;const byZ=zs.map(n=>({n,a:parts.filter(p=>p.zone===n).reduce((t,p)=>t+p.area,0)}));
+  let wb=0,wf=0;for(const q of byZ){const[b1,f1v]=lim(ZONES.find(x=>x.name===q.n)||z);wb+=b1*q.a/tot;wf+=f1v*q.a/tot}
+  const small=Math.min(...byZ.map(q=>q.a));mix={byZ,small,ok:small<=330};bcr=Math.round(wb*10)/10;far=Math.round(wf*10)/10}
  const E=edges();const ex=site.nb.filter(q=>EXEMPT[kind(q.jibun)]||(s.ditch&&kind(q.jibun)==="구"));
  const xs=site.poly.map(p=>p[0]),ys=site.poly.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
  const g=Math.max(.05,Math.min(.5,Math.sqrt((x1-x0)*(y1-y0)/90000)));
@@ -258,7 +263,7 @@ function compute(){
    let cand=f.pcells.filter(c=>key(c)<=m0+5);if(cand.length<k)cand=f.pcells.slice().sort((p,q)=>key(p)-key(q)).slice(0,k);
    const by=cand.slice().sort((p,q)=>((p[0]-ax)*dx+(p[1]-ay)*dy)-((q[0]-ax)*dx+(q[1]-ay)*dy));const kk=new Set(by.slice(0,k).map(c=>c[3]));f.kcells=f.pcells.filter(c=>kk.has(c[3]));f.bcells=f.pcells.filter(c=>!kk.has(c[3]))}}
  const open=A-Math.min(BCR,fl[0]?fl[0].can:0);
- R={s,z,A,bcr,far,BCR,FAR,E,g,fl,...res,open,busan};
+ R={s,z,A,bcr,far,BCR,FAR,E,g,fl,...res,open,busan,mix};
  R.geo=buildGeo(R);
 }
 
@@ -272,6 +277,7 @@ function drawPlan(){
  let o=`<defs><clipPath id="cl"><rect x="${X(x0)}" y="${Y(y1)}" width="${(x1-x0)*k}" height="${(y1-y0)*k}"/></clipPath></defs><g clip-path="url(#cl)">`;
  for(const q of site.nb){const r=kind(q.jibun)==="도";o+=`<polygon points="${P(q.poly)}" fill="${r?"var(--road)":"none"}" stroke="var(--line)" stroke-width="1"/>`}
  o+=`</g><polygon points="${P(site.poly)}" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>`;
+ if(site.parts&&site.parts.length>1)for(const p of site.parts)o+=`<polygon points="${P(p.poly)}" fill="none" stroke="var(--mute)" stroke-width="1" stroke-dasharray="5 4"/>`;
  const GE=R.geo;
  o+=`<defs><pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="#777"/></pattern></defs>`;
  for(const L of GE.lim)o+=`<polygon points="${P(L.poly)}" fill="none" stroke="var(--mute)" stroke-dasharray="4 3" stroke-width="1"/>`;
@@ -282,7 +288,7 @@ function drawPlan(){
  o+=`<g transform="translate(${W-28},34)"><path d="M0 -20 L7 4 L0 -2 L-7 4 Z" fill="var(--ink)"/><text y="20" font-size="13" text-anchor="middle" fill="var(--ink)">N</text></g>`;
  const sb=5;o+=`<g transform="translate(14,${Hh-14})"><line x1="0" x2="${sb*k}" stroke="var(--ink)" stroke-width="2"/><text x="${sb*k+6}" y="4" font-size="12" fill="var(--mute)">5m</text></g>`;
  svg.innerHTML=o;
- $("legend").innerHTML=R.rows.map((f,i)=>`<span><i style="background:${FC[Math.min(i,FC.length-1)]}"></i>${f.i+1}층 바닥 ${f1(f.plan)}㎡${f.car?" + 필로티 주차 "+f1(f.car)+"㎡":""}</span>`).join("")+(R.rows[0]&&R.rows[0].car?`<span><i style="background:repeating-linear-gradient(45deg,#888 0 2px,transparent 2px 5px)"></i>필로티 주차</span>`:"")+`<span><i style="border:1px dashed var(--mute);background:none"></i>일조·이격상 최대</span><span><i style="background:var(--road)"></i>도로</span><span>점선: 외벽 마감선(+${Math.round(R.s.w*1000)}mm)</span>`;
+ $("legend").innerHTML=R.rows.map((f,i)=>`<span><i style="background:${FC[Math.min(i,FC.length-1)]}"></i>${f.i+1}층 바닥 ${f1(f.plan)}㎡${f.car?" + 필로티 주차 "+f1(f.car)+"㎡":""}</span>`).join("")+(R.rows[0]&&R.rows[0].car?`<span><i style="background:repeating-linear-gradient(45deg,#888 0 2px,transparent 2px 5px)"></i>필로티 주차</span>`:"")+`<span><i style="border:1px dashed var(--mute);background:none"></i>일조·이격상 최대</span>${site.parts&&site.parts.length>1?`<span><i style="border:1px dashed var(--mute);background:none"></i>합필 전 필지 경계</span>`:""}<span><i style="background:var(--road)"></i>도로</span><span>점선: 외벽 마감선(+${Math.round(R.s.w*1000)}mm)</span>`;
 }
 function drawSect(){
  const svg=$("sect"),W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!R)return;
@@ -304,9 +310,11 @@ function render(){
  $("kGfa").textContent=f1(r.tot)+"㎡";$("kGfaS").textContent=`약 ${py(r.tot)} · 용적률 산정 연면적 · ${f1(r.tot/r.A*100)}% 사용 (한도 ${r.far}%)`;
  $("kFl").textContent=r.rows.length+"층";$("kFlS").textContent=`지상 ${r.rows.length}층 · 최고높이 약 ${f1(r.rows.length?r.rows[r.rows.length-1].top:0)}m`;
  $("kPk").textContent=r.n+"대";$("kPkS").textContent=`${u.name} · ${r.pk.rule}`;
- $("kBc").textContent=`${r.bcr}% / ${r.far}%`;$("kBcS").textContent=`건폐율 / 용적률 (${r.busan&&r.z.bb!=null?"부산시 조례":"국토계획법 시행령 상한"})`;
+ $("kBc").textContent=`${r.bcr}% / ${r.far}%`;$("kBcS").textContent=`건폐율 / 용적률 (${r.busan&&r.z.bb!=null?"부산시 조례":"국토계획법 시행령 상한"}${r.mix?", 용도지역별 면적 가중평균":""})`;
  $("sampleNote").textContent=site.sample?"예시 대지: 신평동 238 형상은 토지이음 1/500 확인도면에서 읽은 개략치이며, 이웃 지번 경계는 그림용 근사입니다.":"";
- $("tLand").innerHTML=`<tr><th>항목</th><th>내용</th></tr>`+[["소재지",site.addr],["PNU",site.pnu||"–"],["지번·지목",site.jibun||"–"],["용도지역",site.zone],["대지면적",`${f1(r.A)}㎡${r.s.area>0?" (직접 입력)":" (도형 면적)"}`],["접한 경계",r.E.map(e=>`${e.jibun||"미확인"} ${f1(e.len)}m`).join(", ")]].map(a=>`<tr><td>${a[0]}</td><td>${esc(a[1])}</td></tr>`).join("");
+ const P=site.parts&&site.parts.length>1?site.parts:null;
+ $("tLand").innerHTML=`<tr><th>항목</th><th>내용</th></tr>`+[["소재지",site.addr],["PNU",site.pnu||"–"],["지번·지목",site.jibun||"–"],["용도지역",P&&r.mix?r.mix.byZ.map(q=>`${q.n} ${f1(q.a)}㎡`).join(", "):site.zone],["대지면적",`${f1(r.A)}㎡${r.s.area>0?" (직접 입력)":P?" (합필 도형 면적)":" (도형 면적)"}`],["접한 경계",r.E.map(e=>`${e.jibun||"미확인"} ${f1(e.len)}m`).join(", ")]].map(a=>`<tr><td>${a[0]}</td><td>${esc(a[1])}</td></tr>`).join("")
+  +(P?`<tr><td>합필 필지</td><td>${P.map(p=>`${esc(p.jibun)} ${f1(p.area)}㎡ (${esc(p.zone)})`).join("<br>")}</td></tr>`:"");
  const pr=r.pk;$("tPark").innerHTML=`<tr><th>용도</th><th>기준</th><th class="n">산정</th><th class="n">대수</th></tr><tr><td>${esc(u.name)}</td><td>${esc(pr.rule)}</td><td class="n">${u.unit?r.s.hh+"세대":f1(r.tot)+"㎡ → "+(Math.round(pr.raw*100)/100)}</td><td class="n"><b>${r.n}대</b></td></tr>`;
  $("parkNote").textContent=(r.s.pk==="piloti"?`1층 필로티 주차 ${r.n}대 × ${r.s.pkA}㎡ = ${f1(r.n*r.s.pkA)}㎡를 1층 면적에서 뺐습니다(용적률 산정 제외, 건폐율에는 포함). `:r.s.pk==="outdoor"?`옥외 주차 소요 ${f1(r.n*r.s.pkA)}㎡ / 남는 공지 약 ${f1(r.open)}㎡ — ${r.n*r.s.pkA<=r.open?"면적상 가능":"부족, 배치 재검토"}. `:"")+(r.fixed?(r.need>r.n?`⚠ 직접 지정한 ${r.n}대가 법정 ${r.need}대보다 적습니다. `:`직접 지정 ${r.n}대 (법정 ${r.need}대). `):"")+"소수점 0.5 이상은 1대로 올리고, 1대 미만이면 0대로 봅니다(주차장법 시행령 별표1 비고).";
  $("tFloor").innerHTML=`<tr><th>층</th><th class="n">층고</th><th class="n">높이</th><th class="n">북측 이격</th><th class="n">일조상 가능(중심선)</th><th class="n">필로티 주차</th><th class="n">바닥면적(중심선)</th><th class="n">평</th><th class="n">누계</th><th class="n">누계(평)</th><th class="n">용적률 누계</th></tr>`+r.rows.map(f=>`<tr><td>${f.i+1}F</td><td class="n">${f1(f.h)}m</td><td class="n">${f1(f.Hc)}m</td><td class="n">${r.z.sun?f1(f.nd)+"m":"–"}</td><td class="n">${f1(f.can)}㎡</td><td class="n">${f.car?f1(f.car)+"㎡":"–"}</td><td class="n"><b>${f1(f.plan)}㎡</b></td><td class="n"><b>${py(f.plan)}</b></td><td class="n">${f1(f.cum)}㎡</td><td class="n">${py(f.cum)}</td><td class="n">${f1(f.cum/r.A*100)}%</td></tr>`).join("")+`<tr><td><b>계</b></td><td></td><td></td><td></td><td></td><td></td><td class="n"><b>${f1(r.tot)}㎡</b></td><td class="n"><b>${py(r.tot)}</b></td><td></td><td></td><td class="n"><b>${f1(r.tot/r.A*100)}%</b></td></tr>`;
@@ -318,6 +326,7 @@ function render(){
  const rows=[
   ["건폐율",law("국토계획법 제77조","법령/국토의계획및이용에관한법률/제77조")+", "+law("시행령 제84조","법령/국토의계획및이용에관한법률시행령/제84조")+(r.busan?", "+law("부산시 도시계획 조례 제49조","자치법규/부산광역시도시계획조례"):""),`법정 상한 ${r.z.nb}%${r.busan&&r.z.bb!=null?` → 조례 ${r.z.bb}%`:""}`,`${f1(r.BCR)}㎡`],
   ["용적률",law("국토계획법 제78조","법령/국토의계획및이용에관한법률/제78조")+", "+law("시행령 제85조","법령/국토의계획및이용에관한법률시행령/제85조")+(r.busan?", 부산시 조례 제50조":""),`법정 상한 ${r.z.nf}%${r.busan&&r.z.bf!=null?` → 조례 ${r.far}%`:""}`,`${f1(r.FAR)}㎡`],
+  ...(r.mix?[["둘 이상 용도지역",law("국토계획법 제84조","법령/국토의계획및이용에관한법률/제84조"),`가장 작은 부분 ${f1(r.mix.small)}㎡ ${r.mix.ok?"≤ 330㎡ → 건폐율·용적률은 면적 가중평균, 그 밖의 건축 제한은 가장 넓은 부분("+r.z.name+") 기준":"> 330㎡ → 원칙적으로 각 부분마다 해당 용도지역 규정 적용 (가중평균은 참고값)"}`,`${r.bcr}% / ${r.far}%`]]:[]),
   ["건축 가능 용도",law("시행령 제71조","법령/국토의계획및이용에관한법률시행령/제71조")+` 별표 ${r.z.annex}`+(r.busan?", 부산시 조례 제30조":""),`${r.z.name}에서 ${u.name} 허용 여부와 규모 제한을 별표로 확인`,"확인 필요"],
   ["정북일조",law("건축법 제61조","법령/건축법/제61조")+", "+law("시행령 제86조","법령/건축법시행령/제86조"),r.z.sun?"높이 10m 이하 1.5m 이상, 10m 초과 부분은 높이의 1/2 이상 정북 인접대지경계선에서 이격. 도로·하천 등 건너편은 반대편 경계 기준":"전용·일반주거지역이 아니어서 적용 안 함",r.z.sun?"층별 표 반영":"–"],
   ["대지 안의 공지",law("건축법 제58조","법령/건축법/제58조")+" 및 지자체 건축조례",`인접대지 ${r.s.side}m, 도로 ${r.s.road}m로 가정 — 용도·규모별 조례 기준 확인`,"설정값"],
@@ -350,6 +359,7 @@ function makeDXF(){
  // 배치도
  for(const q of site.nb){const isR=kind(q.jibun)==="도";pl(isR?"A-ROAD":"A-NEIGH",q.poly,true)}
  pl("A-LOT",site.poly,true);
+ if(site.parts&&site.parts.length>1)for(const p of site.parts){pl("A-LOT-OLD",p.poly,true);const c=p.poly.reduce((a,b)=>[a[0]+b[0]/p.poly.length,a[1]+b[1]/p.poly.length],[0,0]);tx("A-LOT-OLD",c[0],c[1]-1.2,.35,`${p.jibun} ${f1(p.area)}㎡`,0,1)}
  for(const e of r.E){const mx=(e.a[0]+e.b[0])/2,my=(e.a[1]+e.b[1])/2;let ang=Math.atan2(e.b[1]-e.a[1],e.b[0]-e.a[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
   const cx=xs.reduce((s,v)=>s+v,0)/xs.length,cy=ys.reduce((s,v)=>s+v,0)/ys.length,dx=mx-cx,dy=my-cy,l=Math.hypot(dx,dy)||1;
   tx("A-DIM",mx-dx/l*.7,my-dy/l*.7,.3,f1(e.len)+"m",ang,1);if(e.jibun)tx("A-NEIGH",mx+dx/l*1.8,my+dy/l*1.8,.4,e.jibun,ang,1)}
@@ -388,12 +398,12 @@ function makeDXF(){
   ["층","층고","높이","북측이격","바닥면적","필로티주차","평","누계","용적률누계"]].concat(r.rows.map(f=>[`${f.i+1}F`,f1(f.h)+"m",f1(f.Hc)+"m",r.z.sun?f1(f.nd)+"m":"–",f1(f.plan)+"㎡",f.car?f1(f.car)+"㎡":"–",py(f.plan),f1(f.cum)+"㎡",f1(f.cum/r.A*100)+"%"])).concat([["계","","","",f1(r.tot)+"㎡","",py(r.tot),"",f1(r.tot/r.A*100)+"%"]]),.9,.32,true);
  tx("A-TABLE",ox-1,ty-.8,.28,`※ 면적은 벽체 중심선 기준, 이격거리는 외벽 마감면(중심선 + ${Math.round(r.s.w*1000)}mm) 기준. 1평 = 3.3058㎡.`,0);
  tx("A-TABLE",ox-1,ty-1.4,.28,"※ 개략 검토도. 대지 형상·법규 적용은 실측과 관계기관 확인 필요.",0);
- const LAY=[["A-LOT",7],["A-NEIGH",8],["A-ROAD",9],["A-SUN",1],["A-SEC",7],["A-DIM",3],["A-TEXT",7],["A-TABLE",7],["A-SEC-CL",4]].concat([["A-LIMIT",252],["A-WALL",8],["A-PARK",2]]).concat(r.rows.map((f,i)=>["A-FLR-"+(f.i+1)+"F",[5,4,140,150,170,6,30,40][i%8]]));
+ const LAY=[["A-LOT",7],["A-NEIGH",8],["A-ROAD",9],["A-SUN",1],["A-SEC",7],["A-DIM",3],["A-TEXT",7],["A-TABLE",7],["A-SEC-CL",4],["A-LOT-OLD",8]].concat([["A-LIMIT",252],["A-WALL",8],["A-PARK",2]]).concat(r.rows.map((f,i)=>["A-FLR-"+(f.i+1)+"F",[5,4,140,150,170,6,30,40][i%8]]));
  out.push(0,"SECTION",2,"HEADER",9,"$ACADVER",1,"AC1009",9,"$DWGCODEPAGE",3,"ANSI_949",9,"$INSUNITS",70,4,0,"ENDSEC",0,"SECTION",2,"TABLES",0,"TABLE",2,"LTYPE",70,2,0,"LTYPE",2,"CONTINUOUS",70,0,3,"Solid line",72,65,73,0,40,"0.0",0,"LTYPE",2,"CENTER",70,0,3,"Center ____ _ ____",72,65,73,4,40,"1000.0",49,"600.0",49,"-150.0",49,"100.0",49,"-150.0",0,"ENDTAB",0,"TABLE",2,"STYLE",70,2,0,"STYLE",2,"STANDARD",70,0,40,"0.0",41,"1.0",50,"0.0",71,0,42,"2.5",3,"malgun.ttf",4,"",0,"STYLE",2,"GOTHIC",70,0,40,"0.0",41,"1.0",50,"0.0",71,0,42,"2.5",3,"malgun.ttf",4,"",0,"ENDTAB",0,"TABLE",2,"LAYER",70,LAY.length);
  for(const[n,c]of LAY)out.push(0,"LAYER",2,n,70,0,62,c,6,n==="A-SEC-CL"?"CENTER":"CONTINUOUS");
  out.push(0,"ENDTAB",0,"ENDSEC",0,"SECTION",2,"ENTITIES",...ent,0,"ENDSEC",0,"EOF");
  let t="";for(let i=0;i<out.length;i+=2)t+=String(out[i]).padStart(3," ")+"\r\n"+out[i+1]+"\r\n";return t}
-window.__makeDXF=makeDXF;
+window.__makeDXF=makeDXF;window.__setSite=x=>{site=x;render()};window.__union=unionParcels;
 function crc32(u){let c,t=crc32.t;if(!t){t=crc32.t=new Uint32Array(256);for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=t[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
 function zip1(name,data){const enc=new TextEncoder(),nm=enc.encode(name),crc=crc32(data),L=data.length;const h=new Uint8Array(30+nm.length),d=new DataView(h.buffer);
  d.setUint32(0,0x04034b50,1);d.setUint16(4,20,1);d.setUint16(6,0x0800,1);d.setUint32(14,crc,1);d.setUint32(18,L,1);d.setUint32(22,L,1);d.setUint16(26,nm.length,1);h.set(nm,30);
@@ -411,24 +421,56 @@ function jsonp(url,p){return new Promise((ok,no)=>{const cb="vw"+Date.now()+Math
  const done=()=>{clearTimeout(t);delete window[cb];s.remove()};const t=setTimeout(()=>{done();no(new Error("응답 없음"))},12000);
  window[cb]=d=>{done();ok(d)};s.onerror=()=>{done();no(new Error("요청이 차단되었습니다"))};s.src=url+"?"+new URLSearchParams(p);document.head.appendChild(s)})}
 function ring(geom){if(!geom)return null;const c=geom.type==="MultiPolygon"?geom.coordinates[0][0]:geom.coordinates[0];const r=c.map(q=>[+q[0],+q[1]]);if(r.length>2&&r[0][0]===r[r.length-1][0]&&r[0][1]===r[r.length-1][1])r.pop();return r}
-async function lookup(addr){
- const key=store.get("vwKey"),dom=store.get("vwDom")||location.origin;
+function makeTM(lon0){const a=6378137,f=1/298.257222101,e2=f*(2-f),ep2=e2/(1-e2),rad=Math.PI/180,lat0=38*rad,L0=lon0*rad;
+ const M=p=>a*((1-e2/4-3*e2*e2/64-5*e2**3/256)*p-(3*e2/8+3*e2*e2/32+45*e2**3/1024)*Math.sin(2*p)+(15*e2*e2/256+45*e2**3/1024)*Math.sin(4*p)-(35*e2**3/3072)*Math.sin(6*p)),M0=M(lat0);
+ return(lon,lat)=>{const phi=lat*rad,lam=lon*rad,N=a/Math.sqrt(1-e2*Math.sin(phi)**2),T=Math.tan(phi)**2,C=ep2*Math.cos(phi)**2,A=(lam-L0)*Math.cos(phi);
+  return[200000+N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep2)*A**5/120),600000+(M(phi)-M0+N*Math.tan(phi)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep2)*A**6/720))]}}
+function ringsOf(g){if(!g)return[];if(g.type==="Polygon")return g.coordinates;if(g.type==="MultiPolygon")return g.coordinates.flat();return[]}
+function clean(r){r=r.map(q=>[+q[0],+q[1]]);if(r.length>2&&Math.hypot(r[0][0]-r[r.length-1][0],r[0][1]-r[r.length-1][1])<1e-6)r.pop();return r}
+const sarea=p=>p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1]},0)/2;
+/* 합필: 맞닿은 필지 경계를 지우고 바깥 경계만 남김 */
+function unionParcels(polys,tol){tol=tol||0.03;const P=[];const key=q=>{for(let i=0;i<P.length;i++)if(Math.hypot(P[i][0]-q[0],P[i][1]-q[1])<tol)return i;P.push([q[0],q[1]]);return P.length-1};
+ const rings=polys.map(r=>{r=clean(r);return sarea(r)<0?r.slice().reverse():r});const all=rings.flat();
+ const E=new Map();const add=(i,j)=>{if(i===j)return;const k=i+">"+j,rk=j+">"+i;if(E.has(rk)){const n=E.get(rk)-1;n?E.set(rk,n):E.delete(rk)}else E.set(k,(E.get(k)||0)+1)};
+ for(const r of rings)for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<1e-9)continue;
+  const mid=all.filter(q=>segd(q[0],q[1],a,b)<tol).map(q=>[((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(L*L),q]).filter(t=>t[0]>tol/L&&t[0]<1-tol/L).sort((m,n)=>m[0]-n[0]).map(t=>t[1]);
+  const seq=[a,...mid,b].map(key);for(let k=0;k+1<seq.length;k++)add(seq[k],seq[k+1])}
+ const out=new Map();for(const[k,n]of E){const[i,j]=k.split(">").map(Number);for(let c=0;c<n;c++){if(!out.has(i))out.set(i,[]);out.get(i).push(j)}}
+ const res=[];for(const st of[...out.keys()]){while(out.get(st)&&out.get(st).length){const ring=[st];let cur=out.get(st).pop();let guard=0;while(cur!==st&&guard++<1e5){ring.push(cur);const nx=out.get(cur);if(!nx||!nx.length)break;cur=nx.pop()}if(cur===st&&ring.length>2)res.push(ring.map(i=>P[i]))}}
+ const simp=r=>r.filter((q,i)=>{const a=r[(i-1+r.length)%r.length],b=r[(i+1)%r.length];return segd(q[0],q[1],a,b)>0.02});
+ const outer=res.map(simp).filter(r=>r.length>2&&sarea(r)>0.01).sort((m,n)=>sarea(n)-sarea(m));
+ return{poly:outer[0]||null,pieces:outer.length}}
+function splitAddrs(t){const parts=String(t).split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);if(!parts.length)return[];const first=parts[0];const pre=first.replace(/\s*(산\s*)?[\d-]+\s*$/,"");
+ return parts.map((p,i)=>i===0||/[가-힣]{2,}(시|도|구|군|동|읍|면|리|가)\s/.test(p)&&!/^(산\s*)?[\d-]+$/.test(p)?p:(pre+" "+p).trim())}
+async function lookup(text){
+ const key=store.get("vwKey")||store.get("jj_key"),dom=store.get("vwDom")||store.get("jj_domain")||location.origin;
  if(!key)throw new Error("브이월드 인증키가 없습니다. 아래 ‘브이월드 인증키’에 넣어 주세요.");
  const base={key,domain:dom,format:"json",errorformat:"json"};
- const gc=await jsonp("https://api.vworld.kr/req/address",{...base,service:"address",request:"getcoord",version:"2.0",crs:"EPSG:5186",type:"parcel",refine:"true",simple:"false",address:addr});
- const pt=gc?.response?.result?.point;if(!pt)throw new Error("주소를 찾지 못했습니다: "+(gc?.response?.error?.text||gc?.response?.status||""));
- const x=+pt.x,y=+pt.y;
- const feat=async(data,geomfilter,size)=>{const d=await jsonp("https://api.vworld.kr/req/data",{...base,service:"data",request:"GetFeature",version:"2.0",data,geomfilter,crs:"EPSG:5186",geometry:"true",attribute:"true",size:String(size||10),page:"1"});
+ const feat=async(data,geomFilter,size)=>{const d=await jsonp("https://api.vworld.kr/req/data",{...base,service:"data",request:"GetFeature",version:"2.0",data,geomFilter,crs:"EPSG:4326",geometry:"true",attribute:"true",size:String(size||10),page:"1"});
   if(d?.response?.status==="NOT_FOUND")return[];if(d?.response?.status!=="OK")throw new Error(data+": "+(d?.response?.error?.text||d?.response?.status));return d.response.result.featureCollection.features||[]};
- const lot=(await feat("LP_PA_CBND_BUBUN",`POINT(${x} ${y})`,1))[0];if(!lot)throw new Error("필지 경계를 찾지 못했습니다.");
- const poly=ring(lot.geometry);const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);
- const nb=await feat("LP_PA_CBND_BUBUN",`BOX(${Math.min(...xs)-25},${Math.min(...ys)-25},${Math.max(...xs)+25},${Math.max(...ys)+25})`,100);
- let zone="";for(const L of["LT_C_UQ111","LT_C_UQ112","LT_C_UQ113","LT_C_UQ114"]){try{const z=await feat(L,`POINT(${x} ${y})`,5);const nm=z.map(f=>f.properties.uname||f.properties.prpos_area_dstrc_nm||"").find(Boolean);if(nm){zone=nm;break}}catch(e){}}
- const zn=ZONES.find(q=>zone.replace(/\s/g,"").includes(q.name))?.name;
- const ox=Math.min(...xs),oy=Math.min(...ys),sh=p=>p.map(q=>[q[0]-ox,q[1]-oy]);
- const pnu=lot.properties.pnu||"";
- return{addr:lot.properties.addr||addr,pnu,jibun:lot.properties.jibun||"",zone:zn||ZONES[3].name,zoneRaw:zone,busan:pnu.startsWith("26")||/부산/.test(addr),poly:sh(poly),
-  nb:nb.filter(f=>f.properties.pnu!==pnu).map(f=>({jibun:f.properties.jibun||"",poly:sh(ring(f.geometry))}))};
+ const addrs=splitAddrs(text);const lots=[];
+ for(const ad of addrs){say(`필지 찾는 중… ${ad}`);
+  const gc=await jsonp("https://api.vworld.kr/req/address",{...base,service:"address",request:"getcoord",version:"2.0",crs:"epsg:4326",type:"parcel",refine:"true",simple:"false",address:ad});
+  const pt=gc?.response?.result?.point;if(!pt)throw new Error(`주소를 찾지 못했습니다 (${ad}): `+(gc?.response?.error?.text||gc?.response?.status||""));
+  const lon=+pt.x,lat=+pt.y;const f=(await feat("LP_PA_CBND_BUBUN",`POINT(${lon} ${lat})`,1))[0];if(!f)throw new Error(`필지 경계를 찾지 못했습니다 (${ad})`);
+  if(lots.some(l=>l.f.properties.pnu===f.properties.pnu))continue;
+  let zone="";for(const L of["LT_C_UQ111","LT_C_UQ112","LT_C_UQ113","LT_C_UQ114"]){try{const z=await feat(L,`POINT(${lon} ${lat})`,5);const nm=z.map(q=>q.properties.uname||q.properties.prpos_area_dstrc_nm||"").find(Boolean);if(nm){zone=nm;break}}catch(e){}}
+  lots.push({f,lon,lat,zoneRaw:zone,zone:ZONES.find(q=>zone.replace(/\s/g,"").includes(q.name))?.name||""})}
+ const lon0=[125,127,129,131].reduce((b,v)=>Math.abs(v-lots[0].lon)<Math.abs(b-lots[0].lon)?v:b,127);const tm=makeTM(lon0);
+ const tr=r=>clean(r).map(q=>tm(q[0],q[1]));
+ const lp=lots.map(l=>{const rs=ringsOf(l.f.geometry).map(tr);return rs.reduce((a,b)=>Math.abs(sarea(a))>=Math.abs(sarea(b))?a:b)});
+ let poly=lp[0],pieces=1;if(lots.length>1){const u=unionParcels(lp);if(!u.poly)throw new Error("필지를 합치지 못했습니다.");poly=u.poly;pieces=u.pieces}
+ if(pieces>1)throw new Error("입력한 필지들이 서로 붙어 있지 않아 하나의 대지로 합칠 수 없습니다.");
+ say("주변 필지 받는 중…");const g=lots.flatMap(l=>ringsOf(l.f.geometry).flat());const gl=g.map(q=>+q[0]),gt=g.map(q=>+q[1]);
+ const pad=25,mlat=1/111320,mlon=1/(111320*Math.cos(lots[0].lat*Math.PI/180));
+ const nb=await feat("LP_PA_CBND_BUBUN",`BOX(${Math.min(...gl)-pad*mlon},${Math.min(...gt)-pad*mlat},${Math.max(...gl)+pad*mlon},${Math.max(...gt)+pad*mlat})`,200);
+ const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]),ox=Math.min(...xs),oy=Math.min(...ys),sh=p=>p.map(q=>[q[0]-ox,q[1]-oy]);
+ const pnus=new Set(lots.map(l=>l.f.properties.pnu));
+ const parts=lots.map((l,i)=>({jibun:l.f.properties.jibun||"",pnu:l.f.properties.pnu||"",addr:l.f.properties.addr||"",zone:l.zone||ZONES[3].name,zoneRaw:l.zoneRaw,poly:sh(lp[i]),area:Math.abs(sarea(lp[i]))}));
+ const a0=parts[0].addr||addrs[0];
+ return{addr:parts.length>1?`${a0} 외 ${parts.length-1}필지`:a0,pnu:parts.map(p=>p.pnu).join(", "),jibun:parts.map(p=>p.jibun).join(", "),parts,
+  zone:parts.slice().sort((p,q)=>q.area-p.area)[0].zone,zoneRaw:[...new Set(parts.map(p=>p.zoneRaw||"?"))].join(", "),busan:parts[0].pnu.startsWith("26")||/부산/.test(text),poly:sh(poly),
+  nb:nb.filter(f=>!pnus.has(f.properties.pnu)).map(f=>({jibun:f.properties.jibun||"",poly:sh(tr(ringsOf(f.geometry).reduce((a,b)=>Math.abs(sarea(clean(a)))>=Math.abs(sarea(clean(b)))?a:b)))}))};
 }
 const say=(t,err)=>{$("msg").textContent=t;$("msg").className=err?"err":"mute"};
 $("qform").addEventListener("submit",async ev=>{ev.preventDefault();const a=$("addr").value.trim();if(!a){render();return}
@@ -457,7 +499,7 @@ $("kSave").addEventListener("click",()=>{store.set("vwKey",$("kKey").value.trim(
 const SET=["sF1","sTy","sMax","sMin","sW","sPkN","sList","sPar","sSide","sRoad","sPk","sPkA","sHh","sArea","sDitch","use"];
 for(const id of SET){const v=store.get("set_"+id);if(v!=null){if($(id).type==="checkbox")$(id).checked=v==="1";else $(id).value=v}
  $(id).addEventListener("input",()=>{store.set("set_"+id,$(id).type==="checkbox"?($(id).checked?"1":"0"):$(id).value);render()})}
-const APPV="2026-12-07e";
+const APPV="2026-12-09a";
 if(/github\.io$/.test(location.hostname)){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==APPV){let done=null;try{done=sessionStorage.getItem("vreload")}catch(e){}if(done!==j.v){try{sessionStorage.setItem("vreload",j.v)}catch(e){}location.reload()}}}).catch(()=>{})}
 if(!/github\.io$/.test(location.hostname))$("away").hidden=false;
 render();

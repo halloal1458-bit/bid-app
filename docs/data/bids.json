@@ -1,10 +1,491 @@
 {
  "app": "입찰전문요원",
- "updated": "2026-12-10 07:44",
- "runDate": "2026-12-10",
- "newCount": 11,
- "historyCount": 6487,
+ "updated": "2026-12-11 07:54",
+ "runDate": "2026-12-11",
+ "newCount": 10,
+ "historyCount": 7093,
  "items": [
+  {
+   "id": "R26BK01897239-000",
+   "no": "R26BK01897239",
+   "ord": "000",
+   "title": "서울봉래초 체육관동 석면해체제거 공사 감리용역",
+   "org": "서울특별시교육청 서울특별시중부교육지원청",
+   "demand": "서울특별시교육청 서울특별시중부교육지원청",
+   "cats": [
+    "감리"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "공고문: 건축사",
+   "checks": [
+    "지역(나라장터)",
+    "면허(공고문)"
+   ],
+   "flags": [],
+   "evidence": "①「한국산업안전보건공단법」에 따른 한국산업안전보건공단 ②「건축사법」 제23조에 따라 건축사사무소 개설 신고를 한 자 ③「기술사법」 제6조에 따라 기술사사무소 개설 등록을",
+   "doc": "(학교시설지원과) 과업지시서(봉래초).hwp",
+   "kind": "등록공고",
+   "posted": "2026-12-10 22:11:37",
+   "close": "2026-12-14 10:00:00",
+   "open": "2026-12-14 11:00:00",
+   "price": 12815455,
+   "budget": 14097000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01897239&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-11 10:00:00",
+   "qualClose": "2026-12-13 18:00",
+   "jointClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-11",
+   "bid": {
+    "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   }
+  },
+  {
+   "id": "R26BK01896084-000",
+   "no": "R26BK01896084",
+   "ord": "000",
+   "title": "일자리연계형 공공임대주택 건립사업 기본 및 실시설계 용역(일반설계 공모)",
+   "org": "경상북도 고령군",
+   "demand": "경상북도 고령군",
+   "cats": [
+    "설계"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "공고문: 건축사",
+   "checks": [
+    "지역(나라장터)",
+    "면허(공고문)"
+   ],
+   "flags": [],
+   "evidence": "기본자격 (1)「건축사법」 제7조의 규정에 따라 건축사 면허를 소지하고 동일법 제23조의 규정에 의거 건축사사무소의 개설신고를 한 자로 관계 법령에 결격사유가 없",
+   "doc": "공고문_일자리연계형 공공임대주택 건립 사업 설계공모.hwpx",
+   "kind": "등록공고",
+   "posted": "2026-12-10 17:06:17",
+   "close": "",
+   "open": "2027-03-16 17:00:00",
+   "price": 290000000,
+   "budget": 319000000,
+   "method": "수의계약",
+   "award": "설계공모-일반설계공모",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01896084&bidPbancOrd=000",
+   "compe": true,
+   "begin": "",
+   "qualClose": "",
+   "rgstClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "비예가",
+   "range": 2,
+   "schedule": {
+    "참가등록": "2026-12-17",
+    "질의": "2026-12-22",
+    "작품제출": "2027-03-16",
+    "발표": "2027-04-01"
+   },
+   "schedVer": 2,
+   "firstSeen": "2026-12-11",
+   "bid": {
+    "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
+   }
+  },
+  {
+   "id": "R26BK01893699-000",
+   "no": "R26BK01893699",
+   "ord": "000",
+   "title": "(가칭)내곡4초등학교 신축공사 설계공모",
+   "org": "충청북도교육청",
+   "demand": "충청북도교육청",
+   "cats": [
+    "설계"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "건축사사무소(4817)",
+   "checks": [
+    "지역(나라장터)",
+    "면허(나라장터)"
+   ],
+   "flags": [],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-10 13:34:43",
+   "close": "",
+   "open": "2027-03-10 17:00:00",
+   "price": 1563137273,
+   "budget": 1719451000,
+   "method": "수의계약",
+   "award": "설계공모-일반설계공모",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01893699&bidPbancOrd=000",
+   "compe": true,
+   "begin": "",
+   "qualClose": "",
+   "rgstClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "비예가",
+   "range": 2,
+   "schedule": {
+    "참가등록": "2026-12-24",
+    "질의": "2027-01-05",
+    "작품제출": "2027-03-01",
+    "발표": "2027-03-31"
+   },
+   "schedVer": 2,
+   "firstSeen": "2026-12-11",
+   "bid": {
+    "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
+   }
+  },
+  {
+   "id": "R26BK01894675-000",
+   "no": "R26BK01894675",
+   "ord": "000",
+   "title": "함안지사 동부지소 사옥 신축공사 건축감리 용역",
+   "org": "한국농어촌공사 경남지역본부 함안지사",
+   "demand": "한국농어촌공사 경남지역본부 함안지사",
+   "cats": [
+    "감리"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "",
+   "checks": [
+    "지역(나라장터)"
+   ],
+   "flags": [
+    "자격 직접 확인"
+   ],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-10 11:32:18",
+   "close": "2026-12-10 16:00:00",
+   "open": "2026-12-10 17:00:00",
+   "price": 7892727,
+   "budget": 8682000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01894675&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-10 15:00:00",
+   "qualClose": "2026-12-10 15:00",
+   "jointClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-11",
+   "bid": {
+    "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   }
+  },
+  {
+   "id": "R26BK01894249-000",
+   "no": "R26BK01894249",
+   "ord": "000",
+   "title": "청암면 기초생활거점조성사업 건강체육관 세부설계(변경분) 용역",
+   "org": "한국농어촌공사 경남지역본부 하동남해지사",
+   "demand": "한국농어촌공사 경남지역본부 하동남해지사",
+   "cats": [
+    "설계"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "",
+   "checks": [
+    "지역(나라장터)"
+   ],
+   "flags": [
+    "자격 직접 확인"
+   ],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-10 10:16:01",
+   "close": "2026-12-11 18:00:00",
+   "open": "2026-12-11 19:00:00",
+   "price": 11835455,
+   "budget": 13019000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01894249&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-10 10:30:00",
+   "qualClose": "2026-12-10 18:00",
+   "jointClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-11",
+   "bid": {
+    "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   }
+  },
+  {
+   "id": "R26BK01893665-000",
+   "no": "R26BK01893665",
+   "ord": "000",
+   "title": "제주시 협재권역 행복한삶터 조성사업 복합평생교육센터 조성공사 건축설계 용역(제안공모)",
+   "org": "한국어촌어항공단",
+   "demand": "한국어촌어항공단",
+   "cats": [
+    "설계"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "",
+   "checks": [
+    "지역(나라장터)"
+   ],
+   "flags": [
+    "자격 직접 확인"
+   ],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-10 09:58:19",
+   "close": "2026-12-10 10:30:00",
+   "open": "2026-12-10 11:30:00",
+   "price": 156166364,
+   "budget": 171783000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01893665&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-10 10:00:00",
+   "qualClose": "2026-12-10 10:30",
+   "jointClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-11",
+   "bid": {
+    "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
+   },
+   "result": {
+    "winner": "(주)내일건축사사무소",
+    "amount": 171783000,
+    "rate": 100.0,
+    "bidders": 1,
+    "note": "정상",
+    "plnprc": 171783000
+   }
+  },
+  {
+   "id": "R26BK01894151-000",
+   "no": "R26BK01894151",
+   "ord": "000",
+   "title": "북한산 탐방안내소 공용건축물 건축협의사항 실시설계 현행화 용역(토목분야)",
+   "org": "국립공원공단 북한산국립공원사무소",
+   "demand": "국립공원공단 북한산국립공원사무소",
+   "cats": [
+    "설계"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "",
+   "checks": [
+    "지역(나라장터)"
+   ],
+   "flags": [
+    "자격 직접 확인"
+   ],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-10 09:56:02",
+   "close": "2026-12-10 12:00:00",
+   "open": "2026-12-10 13:00:00",
+   "price": 12636364,
+   "budget": 13900000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01894151&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-10 11:00:00",
+   "qualClose": "2026-12-10 10:55",
+   "jointClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-11",
+   "bid": {
+    "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   },
+   "result": {
+    "winner": "주식회사 다옴엔지니어링",
+    "amount": 13622000,
+    "rate": 98.0,
+    "bidders": 1,
+    "note": "정상",
+    "plnprc": 13900000
+   }
+  },
+  {
+   "id": "R26BK01894115-000",
+   "no": "R26BK01894115",
+   "ord": "000",
+   "title": "북한산 탐방안내소 공용건축물 건축협의사항 실시설계 현행화 용역(건축분야)",
+   "org": "국립공원공단 북한산국립공원사무소",
+   "demand": "국립공원공단 북한산국립공원사무소",
+   "cats": [
+    "설계"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "",
+   "checks": [
+    "지역(나라장터)"
+   ],
+   "flags": [
+    "자격 직접 확인"
+   ],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-10 09:50:31",
+   "close": "2026-12-10 12:00:00",
+   "open": "2026-12-10 13:00:00",
+   "price": 20000000,
+   "budget": 22000000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01894115&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-10 11:00:00",
+   "qualClose": "2026-12-10 10:55",
+   "jointClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-11",
+   "bid": {
+    "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   },
+   "result": {
+    "winner": "일상재건축사사무소",
+    "amount": 21560000,
+    "rate": 98.0,
+    "bidders": 1,
+    "note": "정상",
+    "plnprc": 22000000
+   }
+  },
+  {
+   "id": "R26BK01893845-000",
+   "no": "R26BK01893845",
+   "ord": "000",
+   "title": "서울어린이대공원 식물원 리모델링 공사 해체 감리 용역",
+   "org": "서울특별시 동부공원여가센터",
+   "demand": "서울특별시 동부공원여가센터",
+   "cats": [
+    "감리"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "",
+   "checks": [
+    "지역(나라장터)"
+   ],
+   "flags": [
+    "자격 직접 확인"
+   ],
+   "evidence": "",
+   "doc": "4 과업내용서(서울어린이대공원 식물원 리모델링 공사).hwpx",
+   "kind": "등록공고",
+   "posted": "2026-12-10 09:48:45",
+   "close": "2026-12-10 12:00:00",
+   "open": "2026-12-10 13:00:00",
+   "price": 78996364,
+   "budget": 86896000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01893845&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-10 10:00:00",
+   "qualClose": "2026-12-10 12:00",
+   "jointClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-11",
+   "bid": {
+    "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   },
+   "result": {
+    "winner": "주식회사 운율건축사사무소",
+    "amount": 83500000,
+    "rate": 96.091,
+    "bidders": 1,
+    "note": "정상",
+    "plnprc": 86896000
+   }
+  },
+  {
+   "id": "R26BK01888936-000",
+   "no": "R26BK01888936",
+   "ord": "000",
+   "title": "진주시 보건소 신청사 건립사업 설계의도 구현 용역",
+   "org": "경상남도 진주시 보건소",
+   "demand": "경상남도 진주시 보건소",
+   "cats": [
+    "설계"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "",
+   "checks": [
+    "지역(나라장터)"
+   ],
+   "flags": [
+    "자격 직접 확인"
+   ],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-10 09:43:38",
+   "close": "2026-12-10 12:00:00",
+   "open": "2026-12-10 13:00:00",
+   "price": 88600909,
+   "budget": 97461000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01888936&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-10 10:00:00",
+   "qualClose": "2026-12-10 09:50",
+   "jointClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-11",
+   "bid": {
+    "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   },
+   "result": {
+    "winner": "주식회사 건축사사무소바탕",
+    "amount": 90640000,
+    "rate": 93.001,
+    "bidders": 1,
+    "note": "정상",
+    "plnprc": 97461000
+   }
+  },
   {
    "id": "R26BK01893233-000",
    "no": "R26BK01893233",
@@ -46,6 +527,14 @@
    "firstSeen": "2026-12-10",
    "bid": {
     "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   },
+   "result": {
+    "winner": "원이앤씨건축사사무소주식회사",
+    "amount": 29700000,
+    "rate": 90.0,
+    "bidders": 1,
+    "note": "정상",
+    "plnprc": 33000000
    }
   },
   {
@@ -224,6 +713,14 @@
    "firstSeen": "2026-12-10",
    "bid": {
     "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   },
+   "result": {
+    "winner": "(주)이레마실 건축사사무소",
+    "amount": 28000000,
+    "rate": 91.348,
+    "bidders": 1,
+    "note": "정상",
+    "plnprc": 30652000
    }
   },
   {
@@ -1039,11 +1536,11 @@
    "range": 3,
    "firstSeen": "2026-12-09",
    "bid": {
-    "amount": 4181143,
-    "rate": 100.08,
+    "amount": 4180307,
+    "rate": 100.06,
     "lwlt": 90.0,
-    "same": 2,
-    "n": 5439,
+    "same": 5,
+    "n": 5987,
     "lwltDefault": false
    }
   },
@@ -1185,11 +1682,11 @@
    "range": 3,
    "firstSeen": "2026-12-08",
    "bid": {
-    "amount": 540522805,
-    "rate": 99.66,
+    "amount": 540577041,
+    "rate": 99.67,
     "lwlt": 84.95,
-    "same": 18,
-    "n": 5439,
+    "same": 21,
+    "n": 5987,
     "lwltDefault": false
    }
   },
@@ -1285,7 +1782,7 @@
     "rate": 100.08,
     "lwlt": 80.45,
     "same": 28,
-    "n": 5439,
+    "n": 5987,
     "lwltDefault": false
    }
   },
@@ -1832,11 +2329,11 @@
    "range": 2,
    "firstSeen": "2026-12-05",
    "bid": {
-    "amount": 614222661,
-    "rate": 99.99,
+    "amount": 614345517,
+    "rate": 100.01,
     "lwlt": 85.495,
     "same": 9,
-    "n": 1048,
+    "n": 1106,
     "lwltDefault": false
    },
    "compe": false,
@@ -1889,7 +2386,17 @@
    "compe": false,
    "begin": "2026-12-08 10:00:00",
    "qualClose": "2026-12-09 18:00",
-   "jointClose": ""
+   "jointClose": "",
+   "result": {
+    "winner": "에이치건축사사무소",
+    "amount": 8043140,
+    "rate": 90.0,
+    "bidders": 100,
+    "note": "정상",
+    "plnprc": 8936725,
+    "sajeong": 100.1763,
+    "verdict": "추천가가 낙찰하한 미달"
+   }
   },
   {
    "id": "R26BK01878925-000",
@@ -1969,11 +2476,11 @@
    "range": 3,
    "firstSeen": "2026-12-05",
    "bid": {
-    "amount": 334142874,
-    "rate": 100.08,
+    "amount": 334076099,
+    "rate": 100.06,
     "lwlt": 84.95,
-    "same": 5,
-    "n": 5439,
+    "same": 6,
+    "n": 5987,
     "lwltDefault": false
    },
    "compe": false,

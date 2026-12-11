@@ -231,6 +231,42 @@
   "tpEvalYn",
   "untyNtceNo"
  ],
+ "getBidPblancListInfoPrtcptPsblRgn": [
+  "bidNtceNo",
+  "bidNtceOrd",
+  "bsnsDivNm",
+  "lmtSno",
+  "prtcptPsblRgnNm",
+  "rgstDt"
+ ],
+ "getBidPblancListInfoServcBsisAmount": [
+  "bidClsfcNo",
+  "bidNtceNm",
+  "bidNtceNo",
+  "bidNtceOrd",
+  "bssamt",
+  "bssamtOpenDt",
+  "dfcltydgrCfcnt",
+  "envCnsrvcst",
+  "etcGnrlexpnsBssRate",
+  "evlBssAmt",
+  "gnrlMngcstBssRate",
+  "inptDt",
+  "lbrcstBssRate",
+  "mrfnHealthInsrprm",
+  "npnInsrprm",
+  "odsnLngtrmrcprInsrprm",
+  "prftBssRate",
+  "rmrk1",
+  "rmrk2",
+  "rsrvtnPrceRngBgnRate",
+  "rsrvtnPrceRngEndRate",
+  "rtrfundNon",
+  "scontrctPayprcePayGrntyFee",
+  "sftyChckMngcst",
+  "sftyMngcst",
+  "usefulAmt"
+ ],
  "getBidPblancListInfoLicenseLimit": [
   "bidNtceNo",
   "bidNtceOrd",
@@ -240,14 +276,6 @@
   "lmtGrpNo",
   "lmtSno",
   "permsnIndstrytyList",
-  "rgstDt"
- ],
- "getBidPblancListInfoPrtcptPsblRgn": [
-  "bidNtceNo",
-  "bidNtceOrd",
-  "bsnsDivNm",
-  "lmtSno",
-  "prtcptPsblRgnNm",
   "rgstDt"
  ],
  "getOpengResultListInfoServc": [

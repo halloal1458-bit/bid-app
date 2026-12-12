@@ -1,7 +1,5 @@
 {
- "time": "2026-12-12 07:42",
- "ok": true,
- "new": 7,
- "kakao": "sent",
- "push": "sent"
+ "time": "2026-12-13 07:42",
+ "ok": false,
+ "error": ""
 }

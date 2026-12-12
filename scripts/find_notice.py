@@ -7,8 +7,8 @@ c = G2BClient(os.environ["DATA_GO_KR_KEY"])
 q = os.environ.get("Q", "화명")
 now = datetime.now(timezone(timedelta(hours=9)))
 for kind in ("Servc", "Cnstwk"):
-    for w in range(6):
-        e = now - timedelta(days=7 * w); b = e - timedelta(days=7)
+    for w in range(9):
+        e = now - timedelta(days=5 * w); b = e - timedelta(days=5) + timedelta(minutes=1)
         try:
             items, _ = c.call(f"getBidPblancListInfo{kind}PPSSrch", {"inqryDiv": "1", "inqryBgnDt": b.strftime("%Y%m%d0000"),
                               "inqryEndDt": e.strftime("%Y%m%d%H%M"), "bidNtceNm": q, "numOfRows": "100", "pageNo": "1"})

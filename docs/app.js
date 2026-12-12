@@ -63,16 +63,16 @@
     x._compe = x.award ? x.award.startsWith('설계공모') : !!x.compe;
     const s = (x._compe && x.schedule) || {};
     x._reg = x._compe ? parse(x.rgstClose) : null;          // 나라장터 공식 참가등록마감
-    x._regDoc = x._compe && !x._reg ? parse(s['참가등록']) : null;  // 공고문에서 읽은 추정값
+    x._regDoc = null;  // 공고문 추정 날짜는 쓰지 않음
     x._sub = parse(s['작품제출']);
     if (x._sub && x._open && x._sub - x._open > 2 * 864e5) x._sub = null;  // 작품제출이 개찰보다 한참 늦으면 잘못 읽은 값
     if (x._reg && x._open && x._reg > x._open) x._reg = null;            // 참가등록이 개찰보다 늦을 수 없음
     // 핵심 마감(정렬·D-day·알림 기준)
-    const cands = x._compe ? [x._reg || x._regDoc || x._open] : [x._qual, x._close];
+    const cands = x._compe ? [x._reg || x._open] : [x._qual, x._close];
     const future = cands.filter((d) => d && d >= now).sort((a, b) => a - b);
     x._deadline = future[0] || cands.filter(Boolean).sort((a, b) => b - a)[0] || null;
     x._d = dday(x._deadline);
-    const end = x._compe ? (x._reg || x._regDoc || x._open) : (x._close || x._open);
+    const end = x._compe ? (x._reg || x._open) : (x._close || x._open);
     x._closed = !!x.cancelled || (end ? end < now : false);
     x._new = x.firstSeen === state.runDate;
     x._local = x.region && x.region !== '전국';
@@ -179,18 +179,13 @@
     return (c || ev || lic) ? `<div class="checks">${c}${lic}${ev}</div>` : '';
   }
   function scheduleBlock(x) {
-    const s = x.schedule || {};
-    let reg;
-    if (x._reg) reg = `<div class="key"><dt>참가등록 마감 <span class="ok-src">나라장터</span></dt><dd>${dateCell(x._reg)}</dd></div>`;
-    else if (x._regDoc) reg = `<div class="key"><dt>참가등록 마감 <span class="src">공고문 추정</span></dt><dd>${dateCell(x._regDoc)}</dd></div>`;
-    else reg = `<div class="key"><dt>참가등록 마감</dt><dd><span class="miss">원문 확인 필요</span></dd></div>`;
-    const extra = [['작품제출', x._sub, '공고문'], ['개찰', x._open, '나라장터'], ['질의', parse(s['질의']), '공고문'], ['당선 발표', parse(s['발표']), '공고문']]
-      .filter(([, d]) => d)
-      .map(([k, d, src]) => `<div><dt>${k}${src === '공고문' ? ' <span class="src">공고문</span>' : ''}</dt><dd>${dateCell(d)}</dd></div>`).join('');
-    const warn = !x._reg
-      ? '<p class="warnline">⚠ 나라장터에 참가등록 마감일 정보가 없습니다. 반드시 공고 원문(설계공모 기본정보)에서 확인하세요.</p>'
-      : (extra.includes('class="src"') ? '<p class="note">‘공고문’ 표시 날짜는 첨부 공고문에서 자동으로 읽은 값이라 틀릴 수 있습니다.</p>' : '');
-    return `<dl class="meta sched">${reg}${extra}</dl>${warn}`;
+    // 설계공모: 나라장터 공식값만 표시. 공고문에서 추정한 날짜는 틀린 적이 있어 쓰지 않음
+    const reg = x._reg
+      ? `<div class="key"><dt>참가등록 마감 <span class="ok-src">나라장터</span></dt><dd>${dateCell(x._reg)}</dd></div>`
+      : `<div class="key"><dt>참가등록 마감</dt><dd><span class="miss">원문 확인 필요</span></dd></div>`;
+    const open = x._open ? `<div><dt>작품 개봉(개찰) <span class="ok-src">나라장터</span></dt><dd>${dateCell(x._open)}</dd></div>` : '';
+    const warn = x._reg ? '' : '<p class="warnline">⚠ 공공데이터에 이 공모의 참가등록 마감일이 없습니다. 공고 원문 → ‘설계공모 기본정보’의 참가등록마감일시를 꼭 확인하세요.</p>';
+    return `<dl class="meta sched">${reg}${open}</dl>${warn}`;
   }
 
   function deadlineBlock(x) {

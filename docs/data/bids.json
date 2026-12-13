@@ -1,9 +1,9 @@
 {
  "app": "입찰전문요원",
- "updated": "2026-12-12 07:42",
- "runDate": "2026-12-12",
- "newCount": 7,
- "historyCount": 7704,
+ "updated": "2026-12-14 07:41",
+ "runDate": "2026-12-14",
+ "newCount": 0,
+ "historyCount": 7711,
  "items": [
   {
    "id": "R26BK01898795-000",
@@ -44,11 +44,11 @@
    "range": 3,
    "firstSeen": "2026-12-12",
    "bid": {
-    "amount": 21951600,
-    "rate": 99.78,
+    "amount": 21949400,
+    "rate": 99.77,
     "lwlt": 88.0,
     "same": 0,
-    "n": 6537,
+    "n": 6544,
     "lwltDefault": false
    }
   },
@@ -186,7 +186,7 @@
     "rate": 99.78,
     "lwlt": 90.0,
     "same": 5,
-    "n": 6537,
+    "n": 6544,
     "lwltDefault": false
    }
   },
@@ -367,7 +367,7 @@
     "rate": 100.1,
     "lwlt": 72.95,
     "same": 12,
-    "n": 6537,
+    "n": 6544,
     "lwltDefault": false
    }
   },
@@ -603,6 +603,14 @@
    "firstSeen": "2026-12-11",
    "bid": {
     "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   },
+   "result": {
+    "winner": "우리건축사사무소최윤진",
+    "amount": 12000000,
+    "rate": 92.172,
+    "bidders": 1,
+    "note": "정상",
+    "plnprc": 13019000
    }
   },
   {
@@ -1865,8 +1873,8 @@
     "amount": 4168609,
     "rate": 99.78,
     "lwlt": 90.0,
-    "same": 8,
-    "n": 6537,
+    "same": 9,
+    "n": 6544,
     "lwltDefault": false
    }
   },
@@ -2008,11 +2016,11 @@
    "range": 3,
    "firstSeen": "2026-12-08",
    "bid": {
-    "amount": 542963455,
-    "rate": 100.11,
+    "amount": 543017692,
+    "rate": 100.12,
     "lwlt": 84.95,
     "same": 22,
-    "n": 6537,
+    "n": 6544,
     "lwltDefault": false
    }
   },
@@ -2108,7 +2116,7 @@
     "rate": 100.09,
     "lwlt": 80.45,
     "same": 36,
-    "n": 6537,
+    "n": 6544,
     "lwltDefault": false
    }
   },
@@ -2812,11 +2820,11 @@
    "range": 3,
    "firstSeen": "2026-12-05",
    "bid": {
-    "amount": 333141247,
-    "rate": 99.78,
+    "amount": 333107859,
+    "rate": 99.77,
     "lwlt": 84.95,
     "same": 6,
-    "n": 6537,
+    "n": 6544,
     "lwltDefault": false
    },
    "compe": false,
@@ -3150,7 +3158,15 @@
    "compe": false,
    "begin": "2026-12-03 13:00:00",
    "qualClose": "2026-12-03 18:00",
-   "jointClose": ""
+   "jointClose": "",
+   "result": {
+    "winner": "(주)카이로스 건축사사무소",
+    "amount": 36441900,
+    "rate": 90.0,
+    "bidders": 1,
+    "note": "정상",
+    "plnprc": 40491000
+   }
   },
   {
    "id": "R26BK01875641-000",

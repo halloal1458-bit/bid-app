@@ -1,7 +1,7 @@
 {
- "time": "2026-12-14 07:41",
+ "time": "2026-12-14 10:54",
  "ok": true,
- "new": 0,
- "kakao": "failed: <urlopen error timed out>",
- "push": "sent"
+ "new": 1,
+ "kakao": null,
+ "push": null
 }

@@ -1,10 +1,56 @@
 {
  "app": "입찰전문요원",
- "updated": "2026-12-14 07:41",
+ "updated": "2026-12-14 10:54",
  "runDate": "2026-12-14",
- "newCount": 0,
+ "newCount": 1,
  "historyCount": 7711,
  "items": [
+  {
+   "id": "R26BK01900730-000",
+   "no": "R26BK01900730",
+   "ord": "000",
+   "title": "전남광주통합특별시교육청송정다가치문화도서관 공공건축물 그린리모델링공사(내부) 설계용역 전자시담 안내",
+   "org": "전남광주통합특별시교육청 광주청사",
+   "demand": "전남광주통합특별시교육청 광주청사",
+   "cats": [
+    "설계"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "",
+   "checks": [
+    "지역(나라장터)"
+   ],
+   "flags": [
+    "자격 직접 확인"
+   ],
+   "evidence": "",
+   "doc": "[과업지시서] 전남광주통합특별시교육청송정다가치문화도서관 그린리모델링공사(내부) 설계용역.hwp",
+   "kind": "등록공고",
+   "posted": "2026-12-14 08:51:44",
+   "close": "2026-12-14 10:00:00",
+   "open": "2026-12-14 11:00:00",
+   "price": 17521454,
+   "budget": 19273000,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01900730&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-14 09:00:00",
+   "qualClose": "2026-12-14 09:00",
+   "jointClose": "",
+   "base": 0.0,
+   "lwlt": 0.0,
+   "priceMethod": "단일예가",
+   "range": 2,
+   "firstSeen": "2026-12-14",
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1,
+   "bid": {
+    "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
+   }
+  },
   {
    "id": "R26BK01898795-000",
    "no": "R26BK01898795",
@@ -50,7 +96,15 @@
     "same": 0,
     "n": 6544,
     "lwltDefault": false
-   }
+   },
+   "docLines": [
+    "[입찰에 부치는 사항] 전자견적서 제출기한 : 2026.12.14. 09:00 ~ 2026.12.21. 10:00",
+    "[입찰에 부치는 사항] 개찰일시 : 2026.12.21. 11:00 국가종합전자조달시스템",
+    "[실적증명서 제출] 제출기간 : 2026.12.14. 09:00 ~ 2026.12.18. 17:00",
+    "2026.12.18. 17:00 까지 도착하여야 하며, 실적증명서 제출 후 담당자(☏ 051-860-8616)에게 이상 유무를 반드시 확인하시기 바랍니다."
+   ],
+   "docLinesFile": "1.입찰공고문_해운대도서관-변경 및 재공고.hwp",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01898213-000",
@@ -92,7 +146,10 @@
    "firstSeen": "2026-12-12",
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01889665-001",
@@ -141,7 +198,14 @@
    "changed": "2026-12-12",
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
-   }
+   },
+   "docLines": [
+    "[참가등록] 참가등록 기간: 2026. 12. 15.(화) 10:00 ~ 18:00",
+    "1) 질의기간: 2026. 12. 16.(수) 10:00 ~ 18:00",
+    "[설계공모안 제출] 제출기한: 2027. 1. 22.(금) 10:00 ~ 18:00(시간엄수)"
+   ],
+   "docLinesFile": "「맛뜰무안 먹거리 통합플랫폼 구축사업」 건축 설계공모 공고.hwpx",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01898388-000",
@@ -188,7 +252,10 @@
     "same": 5,
     "n": 6544,
     "lwltDefault": false
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01898262-000",
@@ -235,7 +302,10 @@
     "same": 0,
     "n": 1167,
     "lwltDefault": false
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01898123-000",
@@ -278,7 +348,10 @@
    "firstSeen": "2026-12-12",
    "bid": {
     "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01897461-001",
@@ -322,7 +395,10 @@
    "firstSeen": "2026-12-12",
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01897541-000",
@@ -369,7 +445,10 @@
     "same": 12,
     "n": 6544,
     "lwltDefault": false
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01897239-000",
@@ -411,7 +490,10 @@
    "firstSeen": "2026-12-11",
    "bid": {
     "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01896084-000",
@@ -460,7 +542,10 @@
    "firstSeen": "2026-12-11",
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01893699-000",
@@ -509,7 +594,10 @@
    "firstSeen": "2026-12-11",
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01894675-000",
@@ -960,7 +1048,10 @@
    "firstSeen": "2026-12-10",
    "bid": {
     "none": "기초금액 공개 전 (공개되면 다음 날 아침 계산)"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01892046-000",
@@ -1008,7 +1099,10 @@
    "firstSeen": "2026-12-10",
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01892605-000",
@@ -1052,7 +1146,10 @@
    "firstSeen": "2026-12-10",
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01892116-000",
@@ -1146,7 +1243,10 @@
    "firstSeen": "2026-12-10",
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01891665-000",
@@ -1195,7 +1295,10 @@
    "firstSeen": "2026-12-10",
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01891351-000",
@@ -1339,7 +1442,10 @@
    "firstSeen": "2026-12-10",
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01890291-000",
@@ -1475,7 +1581,10 @@
    "firstSeen": "2026-12-09",
    "bid": {
     "none": "기초금액 공개 전 (공개되면 다음 날 아침 계산)"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01888497-000",
@@ -1876,7 +1985,10 @@
     "same": 9,
     "n": 6544,
     "lwltDefault": false
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01886969-000",
@@ -1974,7 +2086,10 @@
    "firstSeen": "2026-12-09",
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01881908-000",
@@ -2022,7 +2137,10 @@
     "same": 22,
     "n": 6544,
     "lwltDefault": false
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01883980-000",
@@ -2070,7 +2188,10 @@
    "firstSeen": "2026-12-07",
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01883912-000",
@@ -2118,7 +2239,10 @@
     "same": 36,
     "n": 6544,
     "lwltDefault": false
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01882839-000",
@@ -2164,7 +2288,10 @@
    "firstSeen": "2026-12-07",
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01880060-001",
@@ -2207,7 +2334,10 @@
    "firstSeen": "2026-12-05",
    "bid": {
     "none": "기초금액 공개 전 (공개되면 다음 날 아침 계산)"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01883425-000",
@@ -2249,7 +2379,10 @@
    "firstSeen": "2026-12-07",
    "bid": {
     "none": "기초금액 공개 전 (공개되면 다음 날 아침 계산)"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01876837-000",
@@ -2291,7 +2424,10 @@
    "firstSeen": "2026-12-07",
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
-   }
+   },
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01882627-000",
@@ -2480,7 +2616,10 @@
     "질의": "2026-12-11",
     "작품제출": "2027-01-20"
    },
-   "schedVer": 2
+   "schedVer": 2,
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01877083-000",
@@ -2580,7 +2719,10 @@
    "begin": "",
    "qualClose": "",
    "rgstClose": "",
-   "schedVer": 2
+   "schedVer": 2,
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01877792-002",
@@ -2626,7 +2768,10 @@
    "begin": "",
    "qualClose": "",
    "rgstClose": "",
-   "schedVer": 2
+   "schedVer": 2,
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01879082-000",
@@ -2782,7 +2927,10 @@
    "compe": false,
    "begin": "2026-12-04 10:00:00",
    "qualClose": "2026-12-11 18:00",
-   "jointClose": "2026-12-11 18:00:00"
+   "jointClose": "2026-12-11 18:00:00",
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01877608-000",
@@ -2830,7 +2978,10 @@
    "compe": false,
    "begin": "2026-12-14 09:00:00",
    "qualClose": "2026-12-15 18:00",
-   "jointClose": ""
+   "jointClose": "",
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01858123-000",
@@ -3073,7 +3224,10 @@
    "rgstClose": "2026-12-11 16:00:00",
    "begin": "",
    "qualClose": "",
-   "schedVer": 2
+   "schedVer": 2,
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01875992-000",
@@ -3116,7 +3270,10 @@
    "compe": false,
    "begin": "",
    "qualClose": "",
-   "jointClose": ""
+   "jointClose": "",
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01863642-000",
@@ -3359,7 +3516,10 @@
    "begin": "",
    "qualClose": "",
    "rgstClose": "",
-   "schedVer": 2
+   "schedVer": 2,
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01874816-000",
@@ -3408,7 +3568,10 @@
    "begin": "",
    "qualClose": "",
    "rgstClose": "2026-12-09 16:00:00",
-   "schedVer": 2
+   "schedVer": 2,
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01874719-000",
@@ -3514,7 +3677,10 @@
     "작품제출": "2027-01-21",
     "발표": "2027-01-29"
    },
-   "schedVer": 2
+   "schedVer": 2,
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01873927-000",
@@ -3556,7 +3722,10 @@
    "compe": false,
    "begin": "",
    "qualClose": "",
-   "jointClose": ""
+   "jointClose": "",
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   },
   {
    "id": "R26BK01871552-000",
@@ -3656,7 +3825,10 @@
    "begin": "",
    "qualClose": "",
    "rgstClose": "",
-   "schedVer": 2
+   "schedVer": 2,
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 1
   }
  ]
 }

@@ -188,13 +188,19 @@
     return `<dl class="meta sched">${reg}${open}</dl>${warn}`;
   }
 
+  function docLinesBlock(x) {
+    const ls = x.docLines || [];
+    if (!ls.length || APP.mode === 'result') return '';
+    return `<div class="doclines"><b>공고문에 적힌 기한 (원문 그대로)</b>${ls.map((l) => `<p>· ${esc(l)}</p>`).join('')}<small>${esc(x.docLinesFile || '')}</small></div>`;
+  }
+
   function deadlineBlock(x) {
     // 일반 입찰: 참가자격등록 마감 + 입찰서 마감 (둘 다 나라장터 원본)
     const warn = !x._close
       ? `<p class="warnline">⚠ 나라장터에 입찰(제안서) 마감일 정보가 없습니다${/협상/.test(x.award || '') ? ' (협상에 의한 계약)' : ''}. 반드시 공고 원문에서 제출 마감일을 확인하세요.</p>` : '';
     return warn + `<dl class="meta dl2">
+      <div class="key"><dt>입찰(견적)서 제출마감</dt><dd>${dateCell(x._close)}</dd></div>
       <div class="key"><dt>참가자격 등록마감</dt><dd>${dateCell(x._qual)}</dd></div>
-      <div class="key"><dt>입찰서 제출마감</dt><dd>${dateCell(x._close)}</dd></div>
       <div><dt>${x.price ? '추정가격' : '배정예산'}</dt><dd>${money(x._amount)}</dd></div>
       <div><dt>계약방법</dt><dd>${esc(x.method || '-')}</dd></div></dl>`;
   }
@@ -233,7 +239,7 @@
       <div class="tags">${tags(x)}</div>
       <h2 class="title">${esc(x.title)}</h2>
       <p class="org">${esc(org)}</p>
-      ${meta}${bidBlock(x)}${APP.mode === 'result' ? resultBlock(x) : ''}${checkLine(x)}
+      ${meta}${docLinesBlock(x)}${bidBlock(x)}${APP.mode === 'result' ? resultBlock(x) : ''}${checkLine(x)}
       <div class="actions">
         <a class="primary" href="${esc(url)}" target="_blank" rel="noopener">${APP.mode === 'bid' && !x._closed && !x._compe ? '원문·투찰 ↗' : '공고 원문 ↗'}</a>
         <button class="copy" data-no="${esc(x.no)}">번호 복사</button>

@@ -472,6 +472,21 @@ def run(now=None, client=None, sclient=None, notify=None, log=print):
             except Exception as e:
                 log(f"  ! 공모 일정 재해석 실패: {e}")
 
+    # 공고문에 적힌 기한 문장(실적증명서 제출기한 등)을 원문 그대로 붙임 — 진행 중 공고만, 한 번씩
+    budget = 40
+    for rec in by_no.values():
+        if budget <= 0:
+            break
+        if rec.get("docLinesVer") == 1 or rec.get("cancelled") or not is_open(rec, now):
+            continue
+        budget -= 1
+        try:
+            links = attachments(client, rec["no"], {}, rec.get("ord", "000"))
+            rec["docLines"], rec["docLinesFile"] = docs_check.deadline_lines_from_documents(links[:4], log)
+            rec["docLinesVer"] = 1
+        except Exception as e:
+            log(f"  ! 공고문 기한 읽기 실패 {rec['no']}: {e}")
+
     # 진행 중인데 기초금액이 아직 없는 공고는 다시 확인
     for rec in by_no.values():
         d = parse_dt(rec.get("close", ""))
@@ -545,6 +560,18 @@ def next_deadline(x, now, with_label=False):
     return (ds[0][0], DEADLINE_LABEL[ds[0][1]]) if with_label else ds[0][0]
 
 
+WEEK = "월화수목금토일"
+
+
+def main_deadline_text(x, now):
+    """알림용 대표 마감: 일반=입찰서 제출마감, 설계공모=참가등록마감. 날짜·시각을 함께 씀."""
+    key, label = ("rgstClose", "참가등록") if x.get("compe") else ("close", "입찰마감")
+    d = parse_dt(x.get(key, ""))
+    if not d:
+        return "마감일 원문확인"
+    return f"{label} {d.month}/{d.day}({WEEK[d.weekday()]}) {d:%H:%M}"
+
+
 def is_open(x, now):
     """아직 진행 중인지: 공식 마감이 남았거나, 마감 정보가 없으면 개찰일 기준."""
     if x.get("cancelled"):
@@ -585,9 +612,7 @@ def make_message(new_items, all_items, now):
     for x in new_items[:5]:
         tag = "전국" if x["region"] == "전국" else x["region"]
         t = x["title"] if len(x["title"]) <= 22 else x["title"][:21] + "…"
-        nd = next_deadline(x, now)
-        when = dday(nd.strftime('%Y-%m-%d %H:%M'), now) if nd else "마감일 원문확인"
-        line = f"• [{tag}] {t} {when}"
+        line = f"• [{tag}] {t} {main_deadline_text(x, now)}"
         if len("\n".join(lines + [line])) > 180:
             break
         lines.append(line)

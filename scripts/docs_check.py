@@ -315,3 +315,42 @@ def schedule_from_documents(links, year_hint=None, log=print, after=""):
         if sch:
             return sch
     return {}
+
+
+# ---------------------------------------------------------------- 공고문 기한 문장 (해석하지 않고 원문 그대로)
+_DEADLINE_LINE = re.compile(r"(기간|기한|마감|일시|까지)")
+_HAS_DATE = re.compile(r"(20\d{2}\s*[.\-/년]\s*\d{1,2}\s*[.\-/월]\s*\d{1,2}|\d{1,2}\s*[.월]\s*\d{1,2}\s*[.일])")
+
+
+def deadline_lines(text, limit=6):
+    """공고문에서 날짜가 들어 있는 기한·일시 문장을 원문 그대로 뽑는다 (날짜를 해석하지 않음)."""
+    out, head = [], ""
+    for line in re.sub(r"[ \t\u3000]+", " ", text).splitlines():
+        t = line.strip(" -·*※")
+        if re.match(r"^\d{1,2}\s*[.)]\s*\S", t) and not _HAS_DATE.search(t) and len(t) <= 40:
+            head = re.sub(r"^\d{1,2}\s*[.)]\s*", "", t)  # '4. 실적증명서 제출' 같은 항목 제목
+            continue
+        if 8 <= len(t) <= 160 and _DEADLINE_LINE.search(t) and _HAS_DATE.search(t):
+            if head and re.match(r"^[가-하]\s*[.)]", t):
+                t = f"[{head}] " + re.sub(r"^[가-하]\s*[.)]\s*", "", t)
+            if t not in out:
+                out.append(t)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def deadline_lines_from_documents(links, log=print):
+    for name, url in links:
+        if "과업" in name or "지시서" in name:
+            continue  # 공고문 우선
+        try:
+            data, fname = download(url)
+            text = extract_text(data, fname or name)
+        except Exception as e:
+            log(f"    공고문 기한 읽기 실패 {name}: {str(e)[:60]}")
+            continue
+        lines = deadline_lines(text)
+        if lines:
+            return lines, name
+    return [], ""

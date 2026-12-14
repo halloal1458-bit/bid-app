@@ -43,12 +43,16 @@ def _won(n):
 
 def item_lines(x, dday):
     parts = [x.get("org") or x.get("demand") or ""]
-    dl = x.get("_deadline", "")
-    d = dday(dl) if dl else ""
-    if d:
-        parts.append(f"{x.get('_deadlineLabel') or '마감'} {d} ({dl[5:16].replace('-', '/')})")
+    def fmt(label, v):
+        return f"{label} {v[5:16].replace('-', '/')} ({dday(v)})" if v else ""
+    if x.get("compe"):
+        main = fmt("참가등록마감", x.get("rgstClose", ""))
+        parts.append(main or "⚠ 참가등록 마감일 원문 확인")
     else:
-        parts.append("⚠ 마감일 정보 없음 — 공고 원문 확인")
+        main = fmt("입찰마감", x.get("close", ""))
+        parts.append(main or "⚠ 입찰 마감일 원문 확인")
+        if x.get("qualClose"):
+            parts.append(fmt("자격등록마감", x["qualClose"]))
     amt = x.get("price") or x.get("budget")
     if amt:
         parts.append(f"추정 {amt / 1e8:.2f}억" if amt >= 1e8 else f"추정 {amt // 10000:,}만")
@@ -56,6 +60,8 @@ def item_lines(x, dday):
     b = x.get("bid") or {}
     if b.get("amount"):
         line += f"\n추천 투찰 {_won(b['amount'])}"
+    for dl in (x.get("docLines") or [])[:2]:
+        line += f"\n공고문: {dl[:70]}"
     if x.get("flags"):
         line += f"\n⚠ {', '.join(x['flags'])}"
     return line

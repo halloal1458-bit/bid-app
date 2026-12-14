@@ -52,7 +52,7 @@ class G2BClient:
         self.timeout = timeout
         self.preferred = 0  # 마지막으로 성공한 주소 번호
         self.calls = 0
-        self.dead = set()  # 연결 자체가 안 되는 주소
+        self.fails = {}  # 주소별 연속 연결 실패 횟수 (3번 연속이면 그 실행에서 잠시 건너뜀)
 
     def _get(self, url):
         last = None
@@ -104,7 +104,7 @@ class G2BClient:
         for idx in order:
             base, suffix = eps[idx]
             host = base.split("/1230000")[0]
-            if host in self.dead:
+            if self.fails.get(host, 0) >= 3 and len(order) > 1 and idx != order[-1]:
                 continue
             q = dict(params)
             q.setdefault("type", "json")
@@ -114,7 +114,7 @@ class G2BClient:
                 status, text = self._get(url)
             except ConnectionError as e:
                 problems.append(f"{base}: 연결 실패 ({e})")
-                self.dead.add(host)
+                self.fails[host] = self.fails.get(host, 0) + 1
                 continue
             if status == 404 or not text.strip():
                 problems.append(f"{base}/{operation}{suffix}: 없음({status})")
@@ -125,6 +125,7 @@ class G2BClient:
                 problems.append(f"{base}: 응답 해석 실패 {text[:120]!r}")
                 continue
             if code in ("00", "0", "000") or code in NO_DATA_CODES:
+                self.fails[host] = 0
                 self.preferred = idx
                 if items and operation not in self.fields:
                     self.fields[operation] = sorted(items[0].keys())

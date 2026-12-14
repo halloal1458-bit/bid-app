@@ -157,6 +157,7 @@
       (x.ord && x.ord !== '000') || /변경|정정/.test(x.kind || '') ? '<span class="tag warn">정정공고</span>' : '',
       x.changed && x.changed >= state.runDate ? '<span class="tag warn">일정 변경됨</span>' : '',
       ...(x.flags || []).map((f) => `<span class="tag warn">${esc(f)}</span>`),
+      x.verifyFailed && x.verifyFailed >= state.runDate ? '<span class="tag warn">오늘 나라장터 재확인 실패 · 원문 확인</span>' : '',
     ].join('');
   }
   function bidBlock(x) {

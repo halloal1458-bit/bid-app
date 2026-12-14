@@ -8,6 +8,7 @@
 import json
 import os
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -336,19 +337,29 @@ def official_dates(it):
 
 def refresh_official(client, by_no, now, today, skip, log=print):
     """저장된 공고를 매일 나라장터 원본으로 다시 확인: 날짜 변경·정정·취소를 반영."""
-    n = 0
+    n, failed = 0, []
     for rec in by_no.values():
         if rec["no"] in skip or rec.get("cancelled"):
             continue
         last = max([d for d in (parse_dt(rec.get(k, "")) for k in ("close", "open", "rgstClose", "qualClose")) if d] or [now])
         if last < now - timedelta(days=14):
             continue  # 2주 넘게 지난 공고만 건너뜀 (마감 연장·재공고도 잡기 위해 넉넉히)
-        try:
-            rows, _ = client.call("getBidPblancListInfoServc", {"inqryDiv": "2", "bidNtceNo": rec["no"],
-                                                                "numOfRows": "20", "pageNo": "1"})
-        except ApiError as e:
-            log(f"  ! 원본 재확인 실패 {rec['no']}: {e}")
+        rows = None
+        for attempt in range(3):  # 일시적인 연결 끊김은 잠깐 쉬었다가 다시
+            try:
+                rows, _ = client.call("getBidPblancListInfoServc", {"inqryDiv": "2", "bidNtceNo": rec["no"],
+                                                                    "numOfRows": "20", "pageNo": "1"})
+                break
+            except ApiError as e:
+                err = e
+                time.sleep(10 * (attempt + 1))
+        if rows is None:
+            log(f"  ! 원본 재확인 실패 {rec['no']}: {err}")
+            rec["verifyFailed"] = today
+            failed.append(rec["no"])
             continue
+        rec.pop("verifyFailed", None)
+        rec["verified"] = now.strftime("%Y-%m-%d %H:%M")
         rows = [r for r in rows if str(r.get("bidNtceNo", "")) == rec["no"]]
         if not rows:
             continue
@@ -370,7 +381,8 @@ def refresh_official(client, by_no, now, today, skip, log=print):
         if any(before[k] and before[k] != after[k] for k in before):
             rec["changed"] = today  # 이미 있던 날짜·차수가 바뀐 경우만 '변경'으로 표시
             log(f"  ~ 변경 반영 {rec['title'][:30]}: " + ", ".join(f"{k} {before[k] or '-'}→{after[k] or '-'}" for k in before if before[k] != after[k]))
-    log(f"원본 재확인: {n}건")
+    log(f"원본 재확인: {n}건 성공, {len(failed)}건 실패")
+    return failed
 
 
 # ---------------------------------------------------------------- 메인
@@ -459,7 +471,7 @@ def run(now=None, client=None, sclient=None, notify=None, log=print):
             del by_no[no]
 
     # 저장된 모든 진행 중 공고를 나라장터 원본으로 재확인 (마감일 변경·정정·취소)
-    refresh_official(client, by_no, now, today, {x["no"] for x in new_items}, log)
+    verify_failed = refresh_official(client, by_no, now, today, {x["no"] for x in new_items}, log)
 
     # 설계공모 일정(작품제출 등)은 공고문에서 다시 읽기 — 개선된 해석기로 한 번 더
     for rec in by_no.values():
@@ -542,7 +554,8 @@ def run(now=None, client=None, sclient=None, notify=None, log=print):
         save_json(FIELDS_FILE, fields)
     log(f"결과: 후보 {cand}건 → 새로 포함 {len(new_items)}건 (API 호출 {client.calls + (sclient.calls if sclient else 0)}회)")
 
-    result = {"ok": True, "new": len(new_items), "kakao": None, "push": None}
+    result = {"ok": True, "new": len(new_items), "kakao": None, "push": None,
+              "verifyFailed": len(verify_failed)}
     if notify:
         result["kakao"] = notify_kakao(new_items, items, cfg, now, log)
         result["push"] = notify_push(new_items, items, cfg, now, log)
@@ -675,6 +688,8 @@ def check_status():
         print(f"::error::수집 실패: {st.get('error')}")
         sys.exit(1)
     bad = [st[k] for k in ("kakao", "push") if str(st.get(k, "")).startswith("failed")]
+    if st.get("verifyFailed"):
+        bad.append(f"나라장터 원본 재확인 실패 {st['verifyFailed']}건 (해당 공고는 앱에 '재확인 실패'로 표시됨)")
     if bad:
         print("::error::" + " / ".join(bad))
         sys.exit(1)

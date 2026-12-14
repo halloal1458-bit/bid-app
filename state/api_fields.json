@@ -231,34 +231,6 @@
   "tpEvalYn",
   "untyNtceNo"
  ],
- "getBidPblancListInfoLicenseLimit": [
-  "bidNtceNo",
-  "bidNtceOrd",
-  "bsnsDivNm",
-  "indstrytyMfrcFldList",
-  "lcnsLmtNm",
-  "lmtGrpNo",
-  "lmtSno",
-  "permsnIndstrytyList",
-  "rgstDt"
- ],
- "getBidPblancListInfoPrtcptPsblRgn": [
-  "bidNtceNo",
-  "bidNtceOrd",
-  "bsnsDivNm",
-  "lmtSno",
-  "prtcptPsblRgnNm",
-  "rgstDt"
- ],
- "getBidPblancListInfoAtchFileInfo": [
-  "atchDocDivNm",
-  "atchFileNm",
-  "atchFileUrl",
-  "atchSno",
-  "bidNtceNo",
-  "bidNtceOrd",
-  "ntceNticeDt"
- ],
  "getOpengResultListInfoServc": [
   "bidClsfcNo",
   "bidNtceNm",

@@ -477,13 +477,16 @@ def run(now=None, client=None, sclient=None, notify=None, log=print):
     for rec in by_no.values():
         if budget <= 0:
             break
-        if rec.get("docLinesVer") == 1 or rec.get("cancelled") or not is_open(rec, now):
+        if (rec.get("docLinesVer") == 2 and rec.get("docLinesOrd") == rec.get("ord")) or rec.get("cancelled") or not is_open(rec, now):
             continue
         budget -= 1
         try:
-            links = attachments(client, rec["no"], {}, rec.get("ord", "000"))
+            rows, _ = client.call("getBidPblancListInfoServc", {"inqryDiv": "2", "bidNtceNo": rec["no"], "numOfRows": "20", "pageNo": "1"})
+            rows = [r for r in rows if str(r.get("bidNtceNo")) == rec["no"]]
+            row = max(rows, key=lambda r: str(r.get("bidNtceOrd", ""))) if rows else {}
+            links = attachments(client, rec["no"], row, rec.get("ord", "000"))
             rec["docLines"], rec["docLinesFile"] = docs_check.deadline_lines_from_documents(links[:4], log)
-            rec["docLinesVer"] = 1
+            rec["docLinesVer"], rec["docLinesOrd"] = 2, rec.get("ord")
         except Exception as e:
             log(f"  ! 공고문 기한 읽기 실패 {rec['no']}: {e}")
 

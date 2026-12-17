@@ -1,10 +1,216 @@
 {
  "app": "입찰전문요원",
- "updated": "2026-12-17 07:15",
- "runDate": "2026-12-17",
- "newCount": 10,
+ "updated": "2026-12-18 07:11",
+ "runDate": "2026-12-18",
+ "newCount": 4,
  "historyCount": 9638,
  "items": [
+  {
+   "id": "R26BK01913272-000",
+   "no": "R26BK01913272",
+   "ord": "000",
+   "title": "초지중 외 1교(초지초) 교사동 내진보강공사 설계용역 전자견적 제출 안내 공고",
+   "org": "경기도교육청 경기도안산교육지원청",
+   "demand": "경기도교육청 경기도안산교육지원청",
+   "cats": [
+    "설계"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "건축사사무소(4817)",
+   "checks": [
+    "지역(나라장터)",
+    "면허(나라장터)"
+   ],
+   "flags": [],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-17 21:58:42",
+   "close": "2026-12-23 10:00:00",
+   "open": "2026-12-23 11:00:00",
+   "price": 58450000,
+   "budget": 64295000,
+   "method": "수의계약",
+   "award": "소액수의견적-소액수의견적(2인 이상 견적 제출)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01913272&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-18 10:00:00",
+   "qualClose": "2026-12-22 18:00",
+   "jointClose": "2026-12-22 18:00:00",
+   "base": 64295000.0,
+   "lwlt": 88.0,
+   "priceMethod": "복수예가",
+   "range": 3,
+   "firstSeen": "2026-12-18",
+   "docLines": [
+    "제출기한 : 2026. 12. 22.(화) 18:00 (입찰서 제출 마감일 전일 18:00)"
+   ],
+   "docLinesFile": "1. 소액수의 공고문(초지중 외 1교(초지초) 교사동 내진보강공사 설계용역).hwp",
+   "docLinesVer": 2,
+   "docLinesOrd": "000",
+   "bid": {
+    "amount": 56602232,
+    "rate": 100.04,
+    "lwlt": 88.0,
+    "same": 11,
+    "n": 8243,
+    "lwltDefault": false
+   }
+  },
+  {
+   "id": "R26BK01912896-000",
+   "no": "R26BK01912896",
+   "ord": "000",
+   "title": "노인종합복지관 그린리모델링 건축기획용역",
+   "org": "경기도 성남시",
+   "demand": "경기도 성남시",
+   "cats": [
+    "기타"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "건축사사무소(4817)",
+   "checks": [
+    "지역(나라장터)",
+    "면허(나라장터)"
+   ],
+   "flags": [],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-17 18:24:37",
+   "close": "2026-12-23 10:00:00",
+   "open": "2026-12-23 11:00:00",
+   "price": 26160909,
+   "budget": 28777000,
+   "method": "수의계약",
+   "award": "소액수의견적-소액수의견적(2인 이상 견적 제출)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912896&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-21 10:00:00",
+   "qualClose": "2026-12-22 18:00",
+   "jointClose": "",
+   "base": 28777000.0,
+   "lwlt": 88.0,
+   "priceMethod": "복수예가",
+   "range": 3,
+   "firstSeen": "2026-12-18",
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 2,
+   "docLinesOrd": "000",
+   "bid": {
+    "amount": 25331358,
+    "rate": 100.03,
+    "lwlt": 88.0,
+    "same": 35,
+    "n": 8243,
+    "lwltDefault": false
+   }
+  },
+  {
+   "id": "R26BK01912336-000",
+   "no": "R26BK01912336",
+   "ord": "000",
+   "title": "제주항 임항창고 신축공사(건축) 기본 및 실시설계_(P.Q 후 가격입찰)",
+   "org": "제주특별자치도",
+   "demand": "제주특별자치도",
+   "cats": [
+    "설계"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "공고문: 건축사",
+   "checks": [
+    "지역(나라장터)",
+    "면허(공고문)"
+   ],
+   "flags": [],
+   "evidence": "및 국제자유도시 조성을 위한 특별법」, 「건축법」, 「건축물관리법」, 「건축사법」, 「국가기술자격법」, 「엔지니어링산업진흥법」, 「에너지이용합리화법」, 「국토의 계획 및 이용에 관한 법",
+   "doc": "공고문(제주항 임항창고 신축공사(건축) 기본 및 실시설계)_P.Q 후 가격입찰_새로공고.hwpx",
+   "kind": "등록공고",
+   "posted": "2026-12-17 16:22:54",
+   "close": "2026-12-24 12:00:00",
+   "open": "2026-12-24 13:00:00",
+   "price": 195675455,
+   "budget": 215243000,
+   "method": "일반경쟁",
+   "award": "적격심사제-추정가격이 5억원 미만인 P.Q 대상 기술용역의 평가기준",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912336&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-18 10:00:00",
+   "qualClose": "2026-12-23 18:00",
+   "jointClose": "2026-12-23 18:00:00",
+   "base": 215243000.0,
+   "lwlt": 86.745,
+   "priceMethod": "복수예가",
+   "range": 3,
+   "firstSeen": "2026-12-18",
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 2,
+   "docLinesOrd": "000",
+   "bid": {
+    "amount": 186917925,
+    "rate": 100.11,
+    "lwlt": 86.745,
+    "same": 20,
+    "n": 8243,
+    "lwltDefault": false
+   }
+  },
+  {
+   "id": "R26BK01910827-000",
+   "no": "R26BK01910827",
+   "ord": "000",
+   "title": "한국전통문화대학교 전통조경학과 온실 개축공사 설계 용역",
+   "org": "국가유산청 한국전통문화대학교",
+   "demand": "국가유산청 한국전통문화대학교",
+   "cats": [
+    "설계"
+   ],
+   "region": "전국",
+   "regionNote": "",
+   "license": "건축사사무소(4817)",
+   "checks": [
+    "지역(나라장터)",
+    "면허(나라장터)"
+   ],
+   "flags": [],
+   "evidence": "",
+   "doc": "",
+   "kind": "등록공고",
+   "posted": "2026-12-17 10:23:04",
+   "close": "2026-12-29 10:00:00",
+   "open": "2026-12-29 11:00:00",
+   "price": 69090909,
+   "budget": 76000000,
+   "method": "일반경쟁",
+   "award": "적격심사제-추정가격이 고시금액 미만(건축사법에 따른 설계는 1억원 미만)인 기술용역 평가기준",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01910827&bidPbancOrd=000",
+   "compe": false,
+   "begin": "2026-12-21 10:00:00",
+   "qualClose": "2026-12-28 18:00",
+   "jointClose": "2026-12-28 18:00:00",
+   "base": 76000000.0,
+   "lwlt": 89.745,
+   "priceMethod": "복수예가",
+   "range": 2,
+   "firstSeen": "2026-12-18",
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 2,
+   "docLinesOrd": "000",
+   "bid": {
+    "amount": 68178918,
+    "rate": 99.96,
+    "lwlt": 89.745,
+    "same": 0,
+    "n": 1395,
+    "lwltDefault": false
+   }
+  },
   {
    "id": "R26BK01910073-000",
    "no": "R26BK01910073",
@@ -52,7 +258,8 @@
    "docLinesOrd": "000",
    "bid": {
     "none": "기초금액 공개 전 (공개되면 다음 날 아침 계산)"
-   }
+   },
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01909955-000",
@@ -110,7 +317,8 @@
     "same": 0,
     "n": 8243,
     "lwltDefault": false
-   }
+   },
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01909948-001",
@@ -162,7 +370,8 @@
    "docLinesOrd": "001",
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
-   }
+   },
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01909861-000",
@@ -213,7 +422,8 @@
     "same": 5,
     "n": 8243,
     "lwltDefault": false
-   }
+   },
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01907211-000",
@@ -264,7 +474,8 @@
    "docLinesOrd": "000",
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
-   }
+   },
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01908953-000",
@@ -315,7 +526,8 @@
     "same": 20,
     "n": 8243,
     "lwltDefault": false
-   }
+   },
+   "cancelled": true
   },
   {
    "id": "R26BK01907966-000",
@@ -361,7 +573,8 @@
    "docLinesOrd": "000",
    "bid": {
     "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
-   }
+   },
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01908087-000",
@@ -407,7 +620,8 @@
    "docLinesOrd": "000",
    "bid": {
     "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
-   }
+   },
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01908093-000",
@@ -454,7 +668,8 @@
    "docLinesOrd": "000",
    "bid": {
     "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
-   }
+   },
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01905300-000",
@@ -502,7 +717,8 @@
    "docLinesOrd": "000",
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
-   }
+   },
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01906270-000",
@@ -554,7 +770,7 @@
     "n": 1395,
     "lwltDefault": false
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01905560-000",
@@ -589,19 +805,24 @@
    "begin": "2026-12-17 14:00:00",
    "qualClose": "2026-12-22 18:00",
    "jointClose": "2026-12-22 18:00:00",
-   "base": 0.0,
+   "base": 641433000.0,
    "lwlt": 85.495,
    "priceMethod": "복수예가",
-   "range": 2,
+   "range": 3,
    "firstSeen": "2026-12-16",
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
    "docLinesOrd": "000",
    "bid": {
-    "none": "기초금액 공개 전 (공개되면 다음 날 아침 계산)"
+    "amount": 548612501,
+    "rate": 100.04,
+    "lwlt": 85.495,
+    "same": 0,
+    "n": 8243,
+    "lwltDefault": false
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01905750-000",
@@ -655,7 +876,7 @@
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01905869-000",
@@ -680,8 +901,8 @@
    "doc": "",
    "kind": "등록공고",
    "posted": "2026-12-15 14:58:14",
-   "close": "2026-12-15 15:30:00",
-   "open": "2026-12-15 16:30:00",
+   "close": "2026-12-17 11:00:00",
+   "open": "2026-12-17 12:00:00",
    "price": 26132728,
    "budget": 28746000,
    "method": "수의계약",
@@ -699,7 +920,8 @@
    "bid": {
     "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11",
+   "changed": "2026-12-18"
   },
   {
    "id": "R26BK01904857-000",
@@ -757,7 +979,7 @@
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01904964-000",
@@ -809,7 +1031,7 @@
     "n": 8243,
     "lwltDefault": false
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01903813-000",
@@ -859,7 +1081,7 @@
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01901786-000",
@@ -894,19 +1116,24 @@
    "begin": "2026-12-16 11:00:00",
    "qualClose": "2026-12-20 18:00",
    "jointClose": "",
-   "base": 0.0,
+   "base": 294747000.0,
    "lwlt": 86.745,
    "priceMethod": "복수예가",
-   "range": 2,
+   "range": 3,
    "firstSeen": "2026-12-16",
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
    "docLinesOrd": "000",
    "bid": {
-    "none": "기초금액 공개 전 (공개되면 다음 날 아침 계산)"
+    "amount": 255754989,
+    "rate": 100.03,
+    "lwlt": 86.745,
+    "same": 8,
+    "n": 8243,
+    "lwltDefault": false
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01904628-000",
@@ -953,7 +1180,7 @@
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01904570-000",
@@ -988,19 +1215,24 @@
    "begin": "2026-12-17 10:00:00",
    "qualClose": "2026-12-20 18:00",
    "jointClose": "",
-   "base": 0.0,
+   "base": 58140000.0,
    "lwlt": 88.0,
    "priceMethod": "복수예가",
-   "range": 2,
+   "range": 3,
    "firstSeen": "2026-12-16",
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
    "docLinesOrd": "000",
    "bid": {
-    "none": "기초금액 공개 전 (공개되면 다음 날 아침 계산)"
+    "amount": 51183666,
+    "rate": 100.04,
+    "lwlt": 88.0,
+    "same": 8,
+    "n": 8243,
+    "lwltDefault": false
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01904525-000",
@@ -1035,19 +1267,24 @@
    "begin": "2026-12-17 10:00:00",
    "qualClose": "2026-12-20 18:00",
    "jointClose": "",
-   "base": 0.0,
+   "base": 98140000.0,
    "lwlt": 88.0,
    "priceMethod": "복수예가",
-   "range": 2,
+   "range": 3,
    "firstSeen": "2026-12-16",
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
    "docLinesOrd": "000",
    "bid": {
-    "none": "기초금액 공개 전 (공개되면 다음 날 아침 계산)"
+    "amount": 86397746,
+    "rate": 100.04,
+    "lwlt": 88.0,
+    "same": 8,
+    "n": 8243,
+    "lwltDefault": false
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01904386-000",
@@ -1097,7 +1334,7 @@
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01904331-000",
@@ -1132,19 +1369,24 @@
    "begin": "2026-12-17 10:00:00",
    "qualClose": "2026-12-20 18:00",
    "jointClose": "",
-   "base": 0.0,
+   "base": 74680000.0,
    "lwlt": 88.0,
    "priceMethod": "복수예가",
-   "range": 2,
+   "range": 3,
    "firstSeen": "2026-12-16",
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
    "docLinesOrd": "000",
    "bid": {
-    "none": "기초금액 공개 전 (공개되면 다음 날 아침 계산)"
+    "amount": 65744688,
+    "rate": 100.04,
+    "lwlt": 88.0,
+    "same": 8,
+    "n": 8243,
+    "lwltDefault": false
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01904158-000",
@@ -1197,7 +1439,7 @@
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01903660-000",
@@ -1256,7 +1498,7 @@
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01903007-000",
@@ -1310,7 +1552,7 @@
     "n": 8243,
     "lwltDefault": false
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01901860-000",
@@ -1370,7 +1612,7 @@
    "bid": {
     "none": "협상·공모 방식이라 금액보다 제안 평가가 승부"
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01900730-000",
@@ -1417,7 +1659,7 @@
    "bid": {
     "none": "낙찰 방식 정보 없음 — 공고 원문 확인"
    },
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "result": {
     "winner": "주식회사 우도종합건축사사무소",
     "amount": 17345700,
@@ -1481,7 +1723,7 @@
    ],
    "docLinesFile": "1.입찰공고문_해운대도서관-변경 및 재공고.hwp",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -1528,7 +1770,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -1586,7 +1828,7 @@
    ],
    "docLinesFile": "「맛뜰무안 먹거리 통합플랫폼 구축사업」 건축 설계공모 공고.hwpx",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "001"
   },
   {
@@ -1641,7 +1883,7 @@
    ],
    "docLinesFile": "화명중학교 장애인승강기실 증축공사 감리용역 공고문hwp.hwp",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -1696,7 +1938,7 @@
    ],
    "docLinesFile": "청사이전 대상시설 실시설계용역 전자입찰 공고.hwpx",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -1744,7 +1986,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000",
    "result": {
     "winner": "(주)마이다스아이티",
@@ -1806,7 +2048,7 @@
    ],
    "docLinesFile": "설계공모 지침서(부산구화학교 공간재구조화 개축 및 리모델링 건축설계공모).hwp",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "001"
   },
   {
@@ -1862,7 +2104,7 @@
    ],
    "docLinesFile": "주택건설공사 감리자(건축) 모집 공고문(구미 괴평송림지구 공동주택 신축공사).hwpx",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -1909,7 +2151,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 1,
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01896084-000",
@@ -1962,7 +2204,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -2023,7 +2265,7 @@
    ],
    "docLinesFile": "01 설계공모공고문-(가칭)내곡4초등학교 신축공사.hwpx",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -2076,7 +2318,7 @@
     "note": "정상",
     "plnprc": 8682000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01894249-000",
@@ -2128,7 +2370,7 @@
     "note": "정상",
     "plnprc": 13019000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01893665-000",
@@ -2180,7 +2422,7 @@
     "note": "정상",
     "plnprc": 171783000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01894151-000",
@@ -2232,7 +2474,7 @@
     "note": "정상",
     "plnprc": 13900000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01894115-000",
@@ -2284,7 +2526,7 @@
     "note": "정상",
     "plnprc": 22000000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01893845-000",
@@ -2336,7 +2578,7 @@
     "note": "정상",
     "plnprc": 86896000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01888936-000",
@@ -2388,7 +2630,7 @@
     "note": "정상",
     "plnprc": 97461000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01893233-000",
@@ -2440,7 +2682,7 @@
     "note": "정상",
     "plnprc": 33000000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01892276-000",
@@ -2554,7 +2796,7 @@
    ],
    "docLinesFile": "붙임 1. 공고문_녹동초 서편후관동 및 강당동 개축공사 설계용역 설계(간이)공모 공고.hwpx",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -2603,7 +2845,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -2656,7 +2898,7 @@
     "note": "정상",
     "plnprc": 30652000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01891785-000",
@@ -2703,7 +2945,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -2757,7 +2999,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -2810,7 +3052,7 @@
     "note": "정상",
     "plnprc": 53740000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01890896-000",
@@ -2862,7 +3104,7 @@
     "note": "정상",
     "plnprc": 21500000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01889152-000",
@@ -2908,7 +3150,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -2961,7 +3203,7 @@
     "note": "정상",
     "plnprc": 50191900
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01887238-001",
@@ -3050,7 +3292,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 1,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "result": {
     "winner": "주식회사 주신이엔씨건축사사무소",
     "amount": 390261000,
@@ -3111,7 +3353,7 @@
     "note": "정상",
     "plnprc": 16500000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01882126-000",
@@ -3162,7 +3404,7 @@
     "note": "정상",
     "plnprc": 48678000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01882216-000",
@@ -3213,7 +3455,7 @@
     "note": "정상",
     "plnprc": 16624000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01882208-000",
@@ -3264,7 +3506,7 @@
     "note": "정상",
     "plnprc": 13100000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01887262-000",
@@ -3316,7 +3558,7 @@
     "note": "정상",
     "plnprc": 5300000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01882152-000",
@@ -3368,7 +3610,7 @@
     "note": "정상",
     "plnprc": 9734000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01883305-000",
@@ -3420,7 +3662,7 @@
     "note": "정상",
     "plnprc": 5303000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01887864-000",
@@ -3471,7 +3713,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 1,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "result": {
     "winner": "삼주건축 건축사사무소",
     "amount": 4220948,
@@ -3532,7 +3774,7 @@
     "note": "정상",
     "plnprc": 54721670
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01886394-000",
@@ -3584,7 +3826,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -3642,7 +3884,7 @@
    ],
    "docLinesFile": "1 주택건설공사 감리자(건축) 모집공고문[공주시 신관동 478-5 외 5필지 공동주택 신축공사].hwpx",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000",
    "result": {
     "winner": "(주)태원종합기술단건축사사무소",
@@ -3705,7 +3947,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -3758,7 +4000,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -3809,7 +4051,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -3864,7 +4106,7 @@
    ],
    "docLinesFile": "주택건설공사 감리자(건축) 모집(정정) 공고[군포10 재개발사업].hwpx",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "001"
   },
   {
@@ -3919,7 +4161,7 @@
    ],
    "docLinesFile": "주택건설공사 감리자(건축) 모집 공고문 (가능동 604 외 2필지).hwpx",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -3966,7 +4208,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -4019,7 +4261,7 @@
     "note": "정상",
     "plnprc": 49790000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01880389-000",
@@ -4110,7 +4352,7 @@
    "begin": "2026-12-04 16:50:00",
    "qualClose": "2026-12-04 18:00",
    "jointClose": "",
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01880689-000",
@@ -4162,7 +4404,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -4215,7 +4457,7 @@
     "note": "정상",
     "plnprc": 18159370
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01880425-001",
@@ -4268,7 +4510,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "001"
   },
   {
@@ -4319,7 +4561,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "002"
   },
   {
@@ -4378,7 +4620,7 @@
     "sajeong": 99.5878,
     "verdict": "추천가가 낙찰가보다 높음"
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01879527-000",
@@ -4436,7 +4678,7 @@
     "sajeong": 100.1763,
     "verdict": "추천가가 낙찰하한 미달"
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01878925-000",
@@ -4482,7 +4724,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -4535,7 +4777,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000",
    "result": {
     "winner": "주식회사 티에스엔지니어링건축사사무소",
@@ -4597,7 +4839,7 @@
    "begin": "2026-12-03 13:00:00",
    "qualClose": "2026-12-03 18:00",
    "jointClose": "",
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01876339-000",
@@ -4700,7 +4942,7 @@
    "begin": "2026-12-03 13:00:00",
    "qualClose": "2026-12-03 18:00",
    "jointClose": "",
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01858167-000",
@@ -4725,8 +4967,8 @@
    "doc": "",
    "kind": "등록공고",
    "posted": "2026-12-03 11:05:50",
-   "close": "2026-12-04 18:00:00",
-   "open": "2026-12-04 19:00:00",
+   "close": "2026-12-18 18:00:00",
+   "open": "2026-12-18 19:00:00",
    "price": 8832728,
    "budget": 9716000,
    "method": "수의계약",
@@ -4744,7 +4986,12 @@
    "begin": "2026-12-03 13:00:00",
    "qualClose": "2026-12-03 18:00",
    "jointClose": "",
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11",
+   "changed": "2026-12-18",
+   "docLines": [],
+   "docLinesFile": "",
+   "docLinesVer": 2,
+   "docLinesOrd": "000"
   },
   {
    "id": "R26BK01876039-000",
@@ -4797,7 +5044,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -4847,7 +5094,7 @@
    ],
    "docLinesFile": "1. 2026년 4차 타당성 조사 외부연구진 참여 재공고.hwp",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -4899,7 +5146,7 @@
     "note": "정상",
     "plnprc": 40491000
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01875641-000",
@@ -4951,7 +5198,7 @@
    "begin": "2026-12-03 10:00:00",
    "qualClose": "2026-12-03 18:00",
    "jointClose": "",
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01863654-000",
@@ -5002,7 +5249,7 @@
    "begin": "2026-12-03 13:00:00",
    "qualClose": "2026-12-03 18:00",
    "jointClose": "",
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01863655-000",
@@ -5046,7 +5293,7 @@
    "qualClose": "2026-12-03 18:00",
    "jointClose": "",
    "changed": "2026-12-10",
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01871870-000",
@@ -5099,7 +5346,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -5156,7 +5403,7 @@
    ],
    "docLinesFile": "공고문(거창군 학교복합시설 건립 설계공모).hwpx",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -5216,7 +5463,7 @@
     "sajeong": 100.0907,
     "verdict": "추천가가 낙찰하한 미달"
    },
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01874283-000",
@@ -5272,7 +5519,7 @@
    ],
    "docLinesFile": "인공신장실 및 재활치료센터설치 건축설계공모공고문.hwp",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   },
   {
@@ -5376,7 +5623,7 @@
    "begin": "2026-12-04 11:00:00",
    "qualClose": "2026-12-03 18:00",
    "jointClose": "",
-   "verified": "2026-12-17 07:15"
+   "verified": "2026-12-18 07:11"
   },
   {
    "id": "R26BK01871441-000",
@@ -5429,7 +5676,7 @@
    "docLines": [],
    "docLinesFile": "",
    "docLinesVer": 2,
-   "verified": "2026-12-17 07:15",
+   "verified": "2026-12-18 07:11",
    "docLinesOrd": "000"
   }
  ]

@@ -1,8 +1,5 @@
 {
- "time": "2026-12-18 07:11",
- "ok": true,
- "new": 4,
- "kakao": "sent",
- "push": "sent",
- "verifyFailed": 0
+ "time": "2026-12-19 07:15",
+ "ok": false,
+ "error": "https://apis.data.go.kr/1230000/ad/BidPublicInfoService02: 연결 실패 (<urlopen error timed out>) / http://apis.data.go.kr/1230000/ad/BidPublicInfoService02: 연결 실패 (<urlopen error timed out>) / http://apis.data.go.kr/1230000/ad/BidPublicInfoService: 연결 실패 (<urlopen error timed out>)"
 }

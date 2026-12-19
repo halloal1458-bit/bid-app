@@ -277,14 +277,5 @@
   "sftyChckMngcst",
   "sftyMngcst",
   "usefulAmt"
- ],
- "getBidPblancListInfoAtchFileInfo": [
-  "atchDocDivNm",
-  "atchFileNm",
-  "atchFileUrl",
-  "atchSno",
-  "bidNtceNo",
-  "bidNtceOrd",
-  "ntceNticeDt"
  ]
 }

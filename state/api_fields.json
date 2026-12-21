@@ -231,6 +231,25 @@
   "tpEvalYn",
   "untyNtceNo"
  ],
+ "getBidPblancListInfoLicenseLimit": [
+  "bidNtceNo",
+  "bidNtceOrd",
+  "bsnsDivNm",
+  "indstrytyMfrcFldList",
+  "lcnsLmtNm",
+  "lmtGrpNo",
+  "lmtSno",
+  "permsnIndstrytyList",
+  "rgstDt"
+ ],
+ "getBidPblancListInfoPrtcptPsblRgn": [
+  "bidNtceNo",
+  "bidNtceOrd",
+  "bsnsDivNm",
+  "lmtSno",
+  "prtcptPsblRgnNm",
+  "rgstDt"
+ ],
  "getBidPblancListInfoServcBsisAmount": [
   "bidClsfcNo",
   "bidNtceNm",
@@ -258,6 +277,24 @@
   "sftyChckMngcst",
   "sftyMngcst",
   "usefulAmt"
+ ],
+ "getOpengResultListInfoServc": [
+  "bidClsfcNo",
+  "bidNtceNm",
+  "bidNtceNo",
+  "bidNtceOrd",
+  "dminsttCd",
+  "dminsttNm",
+  "inptDt",
+  "ntceInsttCd",
+  "ntceInsttNm",
+  "opengCorpInfo",
+  "opengDt",
+  "opengRsltNtcCntnts",
+  "progrsDivCdNm",
+  "prtcptCnum",
+  "rbidNo",
+  "rsrvtnPrceFileExistnceYn"
  ],
  "getOpengResultListInfoServcPreparPcDetail": [
   "PrearngPrcePurcnstcst",

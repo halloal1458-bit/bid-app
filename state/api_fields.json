@@ -231,14 +231,6 @@
   "tpEvalYn",
   "untyNtceNo"
  ],
- "getBidPblancListInfoPrtcptPsblRgn": [
-  "bidNtceNo",
-  "bidNtceOrd",
-  "bsnsDivNm",
-  "lmtSno",
-  "prtcptPsblRgnNm",
-  "rgstDt"
- ],
  "getBidPblancListInfoLicenseLimit": [
   "bidNtceNo",
   "bidNtceOrd",
@@ -248,6 +240,14 @@
   "lmtGrpNo",
   "lmtSno",
   "permsnIndstrytyList",
+  "rgstDt"
+ ],
+ "getBidPblancListInfoPrtcptPsblRgn": [
+  "bidNtceNo",
+  "bidNtceOrd",
+  "bsnsDivNm",
+  "lmtSno",
+  "prtcptPsblRgnNm",
   "rgstDt"
  ],
  "getBidPblancListInfoServcBsisAmount": [
@@ -278,56 +278,22 @@
   "sftyMngcst",
   "usefulAmt"
  ],
- "getBidPblancListInfoAtchFileInfo": [
-  "atchDocDivNm",
-  "atchFileNm",
-  "atchFileUrl",
-  "atchSno",
-  "bidNtceNo",
-  "bidNtceOrd",
-  "ntceNticeDt"
- ],
- "getOpengResultListInfoOpengCompt": [
-  "bidClsfcNo",
-  "bidNtceNo",
-  "bidNtceOrd",
-  "bidPrceEvlVal",
-  "bidprcAmt",
-  "bidprcDt",
-  "bidprcrt",
-  "cnsttyAccotBidAmtUrl",
-  "drwtNo1",
-  "drwtNo2",
-  "opengRank",
-  "opengRsltDivNm",
-  "prcbdrBizno",
-  "prcbdrCeoNm",
-  "prcbdrNm",
-  "rbidNo",
-  "rmrk",
-  "techEvlNaturVal",
-  "techEvlVal",
-  "totalEvlAmtVal"
- ],
- "getOpengResultListInfoServcPreparPcDetail": [
-  "PrearngPrcePurcnstcst",
+ "getOpengResultListInfoServc": [
   "bidClsfcNo",
   "bidNtceNm",
   "bidNtceNo",
   "bidNtceOrd",
-  "bidwinrSlctnAplBssCntnts",
-  "bsisPlnprc",
-  "bssAmtPurcnstcst",
-  "bssamt",
-  "bssamtBssUpNum",
-  "compnoRsrvtnPrceMkngDt",
-  "compnoRsrvtnPrceSno",
-  "drwtNum",
-  "drwtYn",
+  "dminsttCd",
+  "dminsttNm",
   "inptDt",
-  "plnprc",
+  "ntceInsttCd",
+  "ntceInsttNm",
+  "opengCorpInfo",
+  "opengDt",
+  "opengRsltNtcCntnts",
+  "progrsDivCdNm",
+  "prtcptCnum",
   "rbidNo",
-  "rlOpengDt",
-  "totRsrvtnPrceNum"
+  "rsrvtnPrceFileExistnceYn"
  ]
 }

@@ -259,14 +259,6 @@
   "sftyMngcst",
   "usefulAmt"
  ],
- "getBidPblancListInfoPrtcptPsblRgn": [
-  "bidNtceNo",
-  "bidNtceOrd",
-  "bsnsDivNm",
-  "lmtSno",
-  "prtcptPsblRgnNm",
-  "rgstDt"
- ],
  "getOpengResultListInfoServc": [
   "bidClsfcNo",
   "bidNtceNm",
